@@ -42,6 +42,7 @@ final class ThemeSettingsRegistryTest extends TestCase {
 			'image_hover_style', 'card_hover_style', 'text_reveal_style', 'page_transition',
 			'cursor_style', 'loader_style', 'scroll_progress', 'smooth_scroll',
 			'parallax_intensity', 'motion_speed', 'stagger_ms', 'animate_once', 'motion_on_mobile',
+			'site_style',
 		);
 	}
 
@@ -82,7 +83,7 @@ final class ThemeSettingsRegistryTest extends TestCase {
 	}
 
 	public function test_27_accents(): void {
-		$this->assertCount( 27, Accents::ids() );
+		$this->assertCount( 28, Accents::ids() );
 		$this->assertContains( 'oxblood', Accents::ids() );
 		$this->assertSame( 'oxblood', Accents::default_id() );
 	}

@@ -148,7 +148,16 @@ final class ReelLinks {
 	 */
 	public function notice(): void {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( ! $screen || self::POST_TYPE !== $screen->post_type || 'post' !== $screen->base ) {
+		if ( ! $screen || self::POST_TYPE !== $screen->post_type ) {
+			return;
+		}
+
+		if ( 'edit' === $screen->base ) {
+			$this->guide();
+			return;
+		}
+
+		if ( 'post' !== $screen->base ) {
 			return;
 		}
 
@@ -166,6 +175,42 @@ final class ReelLinks {
 			'<div class="notice notice-warning"><p>%s</p></div>',
 			esc_html__( 'This reel link is not a Facebook, Instagram, TikTok, YouTube or Vimeo video link, so the reel will not show on the homepage. Copy the link from the video itself (Share → Copy link).', 'maapkathi' )
 		);
+	}
+
+	/**
+	 * A short setup guide on the Reels list, linking to every place the
+	 * section is configured, so nobody has to hunt for them.
+	 */
+	private function guide(): void {
+		$steps = array(
+			sprintf(
+				/* translators: %s: "Add New Reel" link. */
+				__( '%s: paste the video link (Facebook, Instagram, TikTok, YouTube or Vimeo), set a cover with "Featured image", and optionally a label, price and button.', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . self::POST_TYPE ) ) . '">' . esc_html__( 'Add a reel', 'maapkathi' ) . '</a>'
+			),
+			sprintf(
+				/* translators: %s: link to the Appearance screen. */
+				__( 'Switch the Reels section on or off, and choose its position on the homepage: %s → Homepage sections.', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance#mk-homepage-sections' ) ) . '">' . esc_html__( 'Appearance', 'maapkathi' ) . '</a>'
+			),
+			sprintf(
+				/* translators: %s: link to the Sections screen. */
+				__( 'Change the heading, the line under it and the small label above it: %s → Reels.', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-sections#mk-section-title-reels' ) ) . '">' . esc_html__( 'Sections', 'maapkathi' ) . '</a>'
+			),
+			sprintf(
+				/* translators: %s: link to the Site Text screen. */
+				__( 'Add an optional note below the reels: %s → "Reels note".', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-site-text' ) ) . '">' . esc_html__( 'Site Text', 'maapkathi' ) . '</a>'
+			),
+			__( 'Reels appear in the "Order" number you give each one (lowest first).', 'maapkathi' ),
+		);
+
+		echo '<div class="notice notice-info"><p><strong>' . esc_html__( 'Reels on your homepage — how to set them up', 'maapkathi' ) . '</strong></p><ol>';
+		foreach ( $steps as $step ) {
+			echo '<li>' . wp_kses( $step, array( 'a' => array( 'href' => array() ) ) ) . '</li>';
+		}
+		echo '</ol></div>';
 	}
 
 	/**

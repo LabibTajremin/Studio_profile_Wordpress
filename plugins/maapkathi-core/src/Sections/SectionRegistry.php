@@ -182,6 +182,33 @@ final class SectionRegistry {
 	}
 
 	/**
+	 * The small label shown above a section's heading in the Premium
+	 * style, when the admin has not written one.
+	 *
+	 * @param string $type Section type.
+	 * @return string
+	 */
+	public static function default_eyebrow( string $type ): string {
+		$defaults = array(
+			'clients'      => __( 'Our clients', 'maapkathi' ),
+			'categories'   => __( 'What we do', 'maapkathi' ),
+			'projects'     => __( 'Our portfolio', 'maapkathi' ),
+			'reels'        => __( 'Watch & shop', 'maapkathi' ),
+			'services'     => __( 'Our services', 'maapkathi' ),
+			'stats'        => __( 'In numbers', 'maapkathi' ),
+			'values'       => __( 'Our values', 'maapkathi' ),
+			'team'         => __( 'Our team', 'maapkathi' ),
+			'testimonials' => __( 'Client reviews', 'maapkathi' ),
+			'awards'       => __( 'Recognition', 'maapkathi' ),
+			'faq'          => __( 'Good to know', 'maapkathi' ),
+			'partners'     => __( 'Trusted brands', 'maapkathi' ),
+			'cta'          => __( 'Start a project', 'maapkathi' ),
+		);
+
+		return $defaults[ $type ] ?? '';
+	}
+
+	/**
 	 * Every section id, in registry order.
 	 *
 	 * @return string[]
@@ -197,7 +224,7 @@ final class SectionRegistry {
 	 * section gets its own record; the inner pages are one instance each,
 	 * keyed by their type.
 	 *
-	 * @return array<string,array{type:string,title:string,subtitle:string,show_title:bool,anchor:string}>
+	 * @return array<string,array{type:string,title:string,subtitle:string,eyebrow:string,show_title:bool,anchor:string}>
 	 */
 	public static function get(): array {
 		$stored = get_option( self::OPTION, array() );
@@ -232,6 +259,7 @@ final class SectionRegistry {
 				'type'       => $type,
 				'title'      => (string) ( $row['title'] ?? '' ),
 				'subtitle'   => (string) ( $row['subtitle'] ?? '' ),
+				'eyebrow'    => (string) ( $row['eyebrow'] ?? '' ),
 				// Defaults to shown: a section that has always had a heading
 				// must keep it after the update (GR-03).
 				'show_title' => ! isset( $row['show_title'] ) || (bool) $row['show_title'],
@@ -260,7 +288,7 @@ final class SectionRegistry {
 	 * One section's stored state.
 	 *
 	 * @param string $id Section instance id.
-	 * @return array{type:string,title:string,subtitle:string,show_title:bool,anchor:string}
+	 * @return array{type:string,title:string,subtitle:string,eyebrow:string,show_title:bool,anchor:string}
 	 */
 	public static function for_section( string $id ): array {
 		$all = self::get();
@@ -269,6 +297,7 @@ final class SectionRegistry {
 			'type'       => isset( self::all()[ $id ] ) ? $id : '',
 			'title'      => '',
 			'subtitle'   => '',
+			'eyebrow'    => '',
 			'show_title' => true,
 			'anchor'     => sanitize_title( $id ),
 		);
@@ -282,7 +311,7 @@ final class SectionRegistry {
 	 * unreachable from a menu link, silently (FR-02.5).
 	 *
 	 * @param array<string,mixed> $input Raw payload keyed by section id.
-	 * @return array{values:array<string,array{subtitle:string,show_title:bool,anchor:string}>,errors:array<string,string>}
+	 * @return array{values:array<string,array{title:string,subtitle:string,eyebrow:string,show_title:bool,anchor:string}>,errors:array<string,string>}
 	 */
 	public static function sanitize( array $input ): array {
 		$types    = self::all();
@@ -333,6 +362,7 @@ final class SectionRegistry {
 			$values[ $id ] = array(
 				'title'      => sanitize_text_field( (string) ( $row['title'] ?? '' ) ),
 				'subtitle'   => sanitize_textarea_field( (string) ( $row['subtitle'] ?? '' ) ),
+				'eyebrow'    => sanitize_text_field( (string) ( $row['eyebrow'] ?? '' ) ),
 				'show_title' => ! empty( $row['show_title'] ),
 				'anchor'     => $anchor,
 			);

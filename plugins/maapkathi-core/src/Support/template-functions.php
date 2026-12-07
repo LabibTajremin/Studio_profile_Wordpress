@@ -493,6 +493,12 @@ if ( ! function_exists( 'mk_section' ) ) {
 				: $state['subtitle'],
 			'anchor'     => $state['anchor'],
 			'show_title' => $state['show_title'],
+			// A single "-" hides the label; empty falls back to the type's default.
+			'eyebrow'    => '-' === trim( (string) ( $state['eyebrow'] ?? '' ) )
+				? ''
+				: ( '' !== trim( (string) ( $state['eyebrow'] ?? '' ) )
+					? (string) $state['eyebrow']
+					: \Maapkathi\Core\Sections\SectionRegistry::default_eyebrow( $type ) ),
 		);
 	}
 }
@@ -535,6 +541,14 @@ if ( ! function_exists( 'mk_the_section_heading' ) ) {
 		$tag     = in_array( $tag, array( 'h1', 'h2', 'h3' ), true ) ? $tag : 'h2';
 		$classes = '' !== trim( $css_class ) ? trim( $css_class ) : 'mk-section__heading';
 
+		// The Premium style puts a small spaced-out label above the heading.
+		if ( function_exists( 'mk_site_style' ) && 'luxe' === mk_site_style() && '' !== trim( $section['eyebrow'] ) ) {
+			printf(
+				'<p class="mk-section__eyebrow"><span>%s</span></p>',
+				esc_html( $section['eyebrow'] )
+			);
+		}
+
 		printf(
 			'<%1$s class="%2$s">%3$s</%1$s>',
 			esc_attr( $tag ),
@@ -550,6 +564,18 @@ if ( ! function_exists( 'mk_the_section_heading' ) ) {
 				esc_html( $section['subtitle'] )
 			);
 		}
+	}
+}
+
+if ( ! function_exists( 'mk_site_style' ) ) {
+	/**
+	 * The site-wide look: 'classic' or 'luxe' (Premium).
+	 *
+	 * @return string
+	 */
+	function mk_site_style(): string {
+		$settings = \Maapkathi\Core\Theme\ThemeSettings::get();
+		return 'luxe' === ( $settings['site_style'] ?? 'classic' ) ? 'luxe' : 'classic';
 	}
 }
 

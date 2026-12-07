@@ -74,6 +74,18 @@ $mk_pages = array(
 								/>
 							</p>
 							<p>
+								<label for="mk-section-eyebrow-<?php echo esc_attr( $mk_id ); ?>"><?php esc_html_e( 'Small label above the heading (Premium style)', 'maapkathi' ); ?></label><br />
+								<input
+									type="text"
+									class="regular-text"
+									id="mk-section-eyebrow-<?php echo esc_attr( $mk_id ); ?>"
+									name="mk_sections[<?php echo esc_attr( $mk_id ); ?>][eyebrow]"
+									value="<?php echo esc_attr( (string) ( $mk_row['eyebrow'] ?? '' ) ); ?>"
+									placeholder="<?php echo esc_attr( \Maapkathi\Core\Sections\SectionRegistry::default_eyebrow( $mk_id ) ); ?>"
+								/>
+								<span class="description"><?php esc_html_e( 'Leave empty for the default shown in grey; type a single "-" to hide it.', 'maapkathi' ); ?></span>
+							</p>
+							<p>
 								<label for="mk-section-subtitle-<?php echo esc_attr( $mk_id ); ?>"><?php esc_html_e( 'Short line underneath (optional)', 'maapkathi' ); ?></label><br />
 								<textarea
 									class="large-text"

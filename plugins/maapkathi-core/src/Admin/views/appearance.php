@@ -39,6 +39,34 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 	<form method="post">
 		<?php wp_nonce_field( 'mk_save_appearance', 'mk_appearance_nonce' ); ?>
 
+		<h2><?php esc_html_e( 'Site style', 'maapkathi' ); ?></h2>
+
+		<table class="form-table">
+			<tr>
+				<th><?php esc_html_e( 'Overall look', 'maapkathi' ); ?></th>
+				<td>
+					<label style="display:block;margin-bottom:.5em">
+						<input type="radio" name="mk_theme_settings[site_style]" value="classic" <?php checked( $settings['site_style'], 'classic' ); ?> />
+						<strong><?php esc_html_e( 'Classic', 'maapkathi' ); ?></strong> — <?php esc_html_e( 'the original look.', 'maapkathi' ); ?>
+					</label>
+					<label style="display:block">
+						<input type="radio" name="mk_theme_settings[site_style]" value="luxe" <?php checked( $settings['site_style'], 'luxe' ); ?> />
+						<strong><?php esc_html_e( 'Premium', 'maapkathi' ); ?></strong> — <?php esc_html_e( 'centred section intros with a small spaced-out label above each heading, light serif headings, hairline cards instead of filled boxes, dark charcoal bands for the stats, logos and closing call to action, and a dark footer. Works with any accent colour below.', 'maapkathi' ); ?>
+					</label>
+					<p class="description"><?php esc_html_e( 'The small label above each heading is edited per section on the Sections screen.', 'maapkathi' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><?php esc_html_e( 'One-click premium preset', 'maapkathi' ); ?></th>
+				<td>
+					<label>
+						<input type="checkbox" name="mk_apply_luxe_preset" value="1" />
+						<?php esc_html_e( 'On save, switch to the Premium style and also set: Champagne Bronze accent, Playfair + Source Sans fonts, warm background, subtle corners, no pattern, and a charcoal (Onyx) header. Every one of these can still be changed afterwards below.', 'maapkathi' ); ?>
+					</label>
+				</td>
+			</tr>
+		</table>
+
 		<h2><?php esc_html_e( 'Theme', 'maapkathi' ); ?></h2>
 
 		<table class="form-table">
@@ -58,7 +86,7 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 				<td>
 					<div class="mk-swatch-grid">
 						<?php foreach ( Accents::all() as $accent ) : ?>
-							<label class="mk-swatch" style="background:<?php echo esc_attr( $accent['light'] ); ?>">
+							<label class="mk-swatch" style="background:<?php echo esc_attr( $accent['light'] ); ?>" title="<?php echo esc_attr( $accent['name'] ); ?>">
 								<input type="radio" name="mk_theme_settings[accent_id]" value="<?php echo esc_attr( $accent['id'] ); ?>" <?php checked( $settings['accent_id'], $accent['id'] ); ?> />
 								<span class="screen-reader-text"><?php echo esc_html( $accent['name'] ); ?></span>
 							</label>
@@ -438,7 +466,7 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 			</tr>
 		</table>
 
-		<h2><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
+		<h2 id="mk-homepage-sections"><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
 		<p class="mk-admin-intro">
 			<?php esc_html_e( 'The order your homepage sections appear in, and which ones are switched on. Lower numbers come first. To move a section up, give it a smaller number than the one above it — the list is re-sorted when you save.', 'maapkathi' ); ?>
 		</p>

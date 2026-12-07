@@ -1,5 +1,36 @@
 # Build status — honest checklist
 
+## Premium site style, Champagne Bronze accent, smoother motion
+
+- **Appearance → Site style**: *Classic* (the original look, default) or
+  *Premium*. Premium loads `themes/maapkathi-theme/assets/css/luxe.css`,
+  every rule scoped to `body.mk-style-luxe`: a small spaced-out label over
+  each section heading, light serif headings, centred section intros,
+  hairline cards, charcoal bands for stats / client logos / closing CTA,
+  warm charcoal footer (only when the footer is in its default "dark"
+  mode), gold header hairline and nav underline.
+- **One-click premium preset** checkbox on the same screen: Premium +
+  Champagne Bronze + Playfair/Source Sans + warm background + subtle
+  corners + no pattern + Onyx header (`ThemeSettings::luxe_preset()`).
+  Everything stays individually editable afterwards.
+- New accent **Champagne Bronze** (`champagne-bronze`, 28 accents now).
+  Accent swatches now show their name on hover.
+- **Sections screen**: new "Small label above the heading" field per
+  section. Empty = default for that section type
+  (`SectionRegistry::default_eyebrow()`), a single "-" hides it.
+- **Motion (all styles)**: scroll reveals rise + fade + un-blur with an
+  iOS-like curve, and grid items cascade (stagger capped at 6). Hovers lift
+  more gently with layered shadows; images zoom slowly; buttons have a press
+  effect. Everything stays a multiple of `--motion-duration`, so the speed
+  slider, "off" and reduced-motion still control it. Blur is dropped on
+  phones.
+- **Verified** on the Docker stack: Premium and Classic homepages
+  (Playwright full-page shots, no JS errors), preset save via the real
+  admin form, label save → shown on the homepage, iPhone 13 viewport.
+- **Found, not fixed (pre-existing):** on Maapkathi admin screens the page
+  content starts ~1,370px down, below the expanded admin menu (same with
+  these changes stashed).
+
 ## Reels section (homepage)
 
 New `mk_reel` content type (**Maapkathi → Reels**) and a `reels` homepage
@@ -16,7 +47,8 @@ section on the **Sections** screen.
   and normal videos), Vimeo — parsed by `Video\ReelEmbed`, which rebuilds
   the player URL from the id; the pasted link never becomes an iframe src.
   Unsupported links are dropped from the homepage, flagged with an admin
-  notice and a "Platform" column in the Reels list.
+  notice and a "Platform" column in the Reels list. The Reels list shows
+  a short setup guide linking to every place the section is configured.
 - `Video\ReelLinks` (save hook): expands TikTok short links, and when no
   featured image is set fetches the cover from YouTube / TikTok oEmbed /
   Vimeo oEmbed into the media library. Facebook and Instagram need an app

@@ -74,6 +74,12 @@ add_action(
 		wp_enqueue_style( 'maapkathi-sections', mk_asset_url( '/assets/css/sections.css' ), array( 'maapkathi-base' ), mk_asset_version( '/assets/css/sections.css' ) );
 		wp_enqueue_style( 'maapkathi-motion', mk_asset_url( '/assets/css/motion.css' ), array( 'maapkathi-base' ), mk_asset_version( '/assets/css/motion.css' ) );
 
+		// The Premium site style, layered over everything else. Only loaded
+		// when chosen, so the Classic look pays nothing for it.
+		if ( function_exists( 'mk_site_style' ) && 'luxe' === mk_site_style() ) {
+			wp_enqueue_style( 'maapkathi-luxe', mk_asset_url( '/assets/css/luxe.css' ), array( 'maapkathi-sections', 'maapkathi-motion' ), mk_asset_version( '/assets/css/luxe.css' ) );
+		}
+
 		wp_enqueue_script( 'maapkathi-motion-engine', mk_asset_url( '/assets/js/motion-engine.js' ), array(), mk_asset_version( '/assets/js/motion-engine.js' ), true );
 		wp_enqueue_script( 'maapkathi-theme-toggle', mk_asset_url( '/assets/js/theme-toggle.js' ), array(), mk_asset_version( '/assets/js/theme-toggle.js' ), true );
 
@@ -609,3 +615,17 @@ function mk_theme_has_partner_marquee(): bool {
 
 	return (bool) mk_content( 'partners' );
 }
+
+/*
+ * Marks the body with the chosen site style, which is what every rule in
+ * assets/css/luxe.css is scoped to.
+ */
+add_filter(
+	'body_class',
+	static function ( array $classes ): array {
+		if ( function_exists( 'mk_site_style' ) ) {
+			$classes[] = 'mk-style-' . mk_site_style();
+		}
+		return $classes;
+	}
+);

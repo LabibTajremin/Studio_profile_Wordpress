@@ -356,6 +356,13 @@ final class Menu {
 				);
 			}
 
+			// The one-click premium preset overrides the handful of
+			// settings that make up the look; everything else keeps what
+			// was posted.
+			if ( ! empty( $_POST['mk_apply_luxe_preset'] ) ) {
+				$raw = array_merge( $raw, ThemeSettings::luxe_preset() );
+			}
+
 			$sanitized = ThemeSettings::sanitize( $raw );
 			update_option( ThemeSettings::OPTION, $sanitized );
 
