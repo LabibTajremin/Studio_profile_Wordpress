@@ -197,7 +197,17 @@ final class HomepageScreen {
 		$switches  = isset( $_POST['mk_section_enabled'] ) && is_array( $_POST['mk_section_enabled'] ) ? array_map( 'absint', wp_unslash( $_POST['mk_section_enabled'] ) ) : array();
 		$sections  = isset( $_POST['mk_sections'] ) && is_array( $_POST['mk_sections'] ) ? wp_unslash( $_POST['mk_sections'] ) : array();
 		$extras    = isset( $_POST['mk_text'] ) && is_array( $_POST['mk_text'] ) ? wp_unslash( $_POST['mk_text'] ) : array();
+		$autoplay  = isset( $_POST['mk_reels_autoplay'] ) ? '1' === sanitize_text_field( wp_unslash( $_POST['mk_reels_autoplay'] ) ) : null;
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		// Only when the field was on the form (the original Reels row), so
+		// a save without it leaves the setting alone.
+		if ( null !== $autoplay ) {
+			$site                   = get_option( 'mk_site_settings', array() );
+			$site                   = is_array( $site ) ? $site : array();
+			$site['reels_autoplay'] = $autoplay;
+			update_option( 'mk_site_settings', $site );
+		}
 
 		$types = array();
 		foreach ( $raw_types as $id => $type ) {

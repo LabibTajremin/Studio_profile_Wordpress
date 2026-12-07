@@ -30,6 +30,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $mk_repeatable = SectionLayout::repeatable_types();
 $mk_extras     = HomepageScreen::extra_text_keys();
+$mk_site       = get_option( 'mk_site_settings', array() );
+$mk_reel_auto  = ! is_array( $mk_site ) || ! isset( $mk_site['reels_autoplay'] ) || (bool) $mk_site['reels_autoplay'];
 $mk_text_value = static function ( string $key ) use ( $text ): string {
 	return is_string( $text[ $key ] ?? null ) ? (string) $text[ $key ] : '';
 };
@@ -169,7 +171,7 @@ $mk_number     = 0;
 
 					<?php if ( ! $mk_is_hero ) : ?>
 						<details class="mk-home__text"<?php echo isset( $field_errors[ $mk_id ] ) ? ' open' : ''; ?>>
-							<summary><?php esc_html_e( 'Edit text', 'maapkathi' ); ?></summary>
+							<summary><?php echo esc_html( 'reels' === $mk_type && $mk_original ? __( 'Edit text and video autoplay', 'maapkathi' ) : __( 'Edit text', 'maapkathi' ) ); ?></summary>
 							<div class="mk-home__fields">
 								<?php if ( 'tagline' === $mk_type ) : ?>
 									<p>
@@ -198,6 +200,17 @@ $mk_number     = 0;
 										<input type="text" class="large-text" id="<?php echo esc_attr( $mk_dom . '-' . $mk_key ); ?>" name="mk_text[<?php echo esc_attr( $mk_key ); ?>]" value="<?php echo esc_attr( $mk_text_value( $mk_key ) ); ?>" />
 									</p>
 								<?php endforeach; ?>
+
+								<?php if ( 'reels' === $mk_type && $mk_original ) : ?>
+									<p>
+										<label>
+											<input type="hidden" name="mk_reels_autoplay" value="0" />
+											<input type="checkbox" name="mk_reels_autoplay" value="1" <?php checked( $mk_reel_auto ); ?> />
+											<strong><?php esc_html_e( 'Autoplay videos', 'maapkathi' ); ?></strong>
+										</label>
+										<span class="description"><?php esc_html_e( 'The reel in the middle plays by itself inside its card, without sound, and the carousel moves to the next one every 12 seconds. Tapping it opens the video with sound. Instagram reels cannot autoplay and show their cover. Off: covers only, and the carousel moves every few seconds.', 'maapkathi' ); ?></span>
+									</p>
+								<?php endif; ?>
 
 								<p>
 									<label>

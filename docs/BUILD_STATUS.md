@@ -596,6 +596,19 @@ mobile 69 → 99, TBT 1000 → 30ms. Not re-measured on Hostinger yet.
 Plugin and theme versions are now 1.2.0 (were 0.1.0 forever), so an
 uploaded zip shows as newer than the installed copy.
 
+### Reels: video autoplay
+- The centre reel plays its video silently inside the card (YouTube, Vimeo,
+  TikTok, Facebook; Instagram cannot autoplay and keeps its cover). Tapping
+  it still opens the player with sound. The carousel moves every 12s while
+  videos play (4.5s with covers only).
+- One player at a time, created only after `load`, while the section is on
+  screen and not paused; removed on scroll-away, pause, dialog open, and
+  never under reduced motion.
+- Switch: Homepage → Reels → "Edit text and video autoplay"
+  (`mk_site_settings['reels_autoplay']`, default on).
+- Verified in Docker with Playwright (iframe src/lifecycle, the admin switch).
+  The third-party players themselves could not load locally (no internet).
+
 ### Featured work: scrolling rail
 - Showcase layout is now a full-width rail of large tiles (4:5 / 5:6) holding
   **every** featured project, topped up with recent projects to at least 3
