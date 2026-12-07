@@ -17,7 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Runs after a reel's fields are saved.
  *
  * - A TikTok short link (vm.tiktok.com/…) carries no video id, so it is
- *   followed once and replaced with the full link it points to.
+ *   followed once and replaced with the full link it points to. Facebook
+ *   share links (/share/r/…, fb.watch/…) likewise, because Facebook's
+ *   player only opens the reel's real address.
  * - With no featured image set, the cover is fetched from the platform
  *   when it publishes one without an API key (YouTube, TikTok, Vimeo) and
  *   stored in the media library, so it never depends on a CDN URL that
@@ -63,6 +65,20 @@ final class ReelLinks {
 			if ( '' !== $full && null !== ReelEmbed::parse( $full ) ) {
 				$url = esc_url_raw( strtok( $full, '?' ) );
 				update_post_meta( $post_id, 'mk_reel_url', $url );
+			}
+		}
+
+		// Facebook's share links redirect (sometimes twice) to the reel's
+		// real address, which is the only form its player accepts.
+		if ( ReelEmbed::is_facebook_share_link( $url ) ) {
+			$next = $url;
+			for ( $hop = 0; $hop < 3 && '' !== $next; $hop++ ) {
+				$next = $this->follow_redirect( $next );
+				if ( '' !== $next && ! ReelEmbed::is_facebook_share_link( $next ) && null !== ReelEmbed::parse( $next ) ) {
+					$url = esc_url_raw( strtok( $next, '?' ) );
+					update_post_meta( $post_id, 'mk_reel_url', $url );
+					break;
+				}
 			}
 		}
 
@@ -167,6 +183,17 @@ final class ReelLinks {
 		}
 
 		$url = (string) get_post_meta( $post->ID, 'mk_reel_url', true );
+
+		// Still a share link after saving: Facebook would not hand over the
+		// real address, and its player cannot open a share link.
+		if ( ReelEmbed::is_facebook_share_link( $url ) ) {
+			printf(
+				'<div class="notice notice-warning"><p>%s</p></div>',
+				esc_html__( 'This is a Facebook "share" link, which Facebook\'s player cannot play on your site (it shows "Video unavailable"). Open the reel on Facebook in your browser, copy the address from the address bar (it looks like facebook.com/reel/1234567890) and paste that here instead. The video must also be set to Public on Facebook.', 'maapkathi' )
+			);
+			return;
+		}
+
 		if ( '' === $url || null !== ReelEmbed::parse( $url ) ) {
 			return;
 		}

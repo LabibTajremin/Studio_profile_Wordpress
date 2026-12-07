@@ -142,6 +142,27 @@ final class ReelEmbed {
 	}
 
 	/**
+	 * Whether a link is a Facebook share or short link (/share/r/…,
+	 * /share/v/…, fb.watch/…). Facebook's "Share → Copy link" hands these
+	 * out, but its video player cannot open them ("Video unavailable"), so
+	 * they are followed once at save time to the real /reel/ or /videos/
+	 * address.
+	 *
+	 * @param string $url Link as pasted.
+	 * @return bool
+	 */
+	public static function is_facebook_share_link( string $url ): bool {
+		$parts = wp_parse_url( preg_match( '#^https?://#i', trim( $url ) ) ? trim( $url ) : 'https://' . trim( $url ) );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+		$host = strtolower( (string) $parts['host'] );
+
+		return str_contains( $host, 'fb.watch' )
+			|| ( in_array( $host, self::FACEBOOK_HOSTS, true ) && (bool) preg_match( '#^/share/(?:r|v)/#', (string) ( $parts['path'] ?? '' ) ) );
+	}
+
+	/**
 	 * Human-readable platform name.
 	 *
 	 * @param string $platform Platform id from parse().
