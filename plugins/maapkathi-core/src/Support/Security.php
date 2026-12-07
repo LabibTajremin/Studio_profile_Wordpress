@@ -85,7 +85,7 @@ final class Security {
 		$args  = array();
 		parse_str( $query, $args );
 
-		if ( isset( $args['ver'] ) && (string) $args['ver'] === (string) get_bloginfo( 'version' ) ) {
+		if ( isset( $args['ver'] ) && (string) get_bloginfo( 'version' ) === (string) $args['ver'] ) {
 			$src = remove_query_arg( 'ver', $src );
 		}
 

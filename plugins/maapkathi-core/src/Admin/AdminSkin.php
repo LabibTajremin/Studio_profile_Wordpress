@@ -102,8 +102,7 @@ final class AdminSkin {
 				background: #f0f0f1;
 				border-radius: 12px;
 				padding: 1px 20px 20px;
-				/* Core gives it width: 100%; without this the padding is added
-				   on top, and every screen scrolled sideways by 40px. */
+				/* Core gives it width: 100%; without this the padding is added on top, and every screen scrolled sideways by 40px. */
 				box-sizing: border-box;
 			}
 			#wpcontent { padding-left: 0; }
