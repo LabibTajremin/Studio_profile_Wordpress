@@ -37,6 +37,7 @@ use Maapkathi\Core\Users\EmailVerification;
 use Maapkathi\Core\Mail\Mailer;
 use Maapkathi\Core\Admin\AdminSkin;
 use Maapkathi\Core\Admin\DemoContent;
+use Maapkathi\Core\Admin\FeaturedColumn;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -129,6 +130,7 @@ final class Plugin {
 			( new AdminSkin() )->register_hooks();
 			( new DemoContent() )->register_hooks();
 			( new HomepageScreen() )->register_hooks();
+			( new FeaturedColumn() )->register_hooks();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {

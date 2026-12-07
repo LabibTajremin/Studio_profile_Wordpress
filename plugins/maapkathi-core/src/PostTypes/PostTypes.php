@@ -140,6 +140,28 @@ final class PostTypes {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_post_types' ) );
+		add_filter( 'use_block_editor_for_post_type', array( $this, 'use_block_editor' ), 10, 2 );
+	}
+
+	/**
+	 * The studio's content types use the classic edit screen.
+	 *
+	 * In the block editor every field box ("Featured on homepage", a reel's
+	 * Thumbnail, prices, links...) sits in a collapsed pane at the very
+	 * bottom of the screen, which admins did not find. On the classic
+	 * screen the fields are right under the title and text, always open.
+	 * REST stays on, so nothing else changes.
+	 *
+	 * @param bool   $use_block Whether the block editor would be used.
+	 * @param string $post_type Post type.
+	 * @return bool
+	 */
+	public function use_block_editor( $use_block, $post_type ): bool {
+		if ( array_key_exists( (string) $post_type, self::definitions() ) ) {
+			return false;
+		}
+
+		return (bool) $use_block;
 	}
 
 	/**
