@@ -715,3 +715,16 @@ which opens the full menu. The full menu now has the logo at the top
 (goes home), a Home entry, a left-aligned list and the call button.
 Icons are picked from each page's label/address. Verified at 390px and
 1280px with Playwright (bar hidden on desktop, menu opens/closes).
+
+### Featured work fills the row; slide-in phone menu
+
+- Showcase with six projects or fewer, on screens 992px and wider: one row
+  of equal columns filling the section (3 featured = 3 columns … 6 = 6),
+  no scroll, no empty space after the last tile, no arrows. More than
+  six, or phones/tablets: the scrolling rail as before.
+- Phone menu is a panel sliding in from the right (iOS-style easing) over
+  a dimmed page; closes from its Close button, the bottom bar's
+  Menu→Close button, a tap on the dimmed page, Escape, or a swipe right.
+  `body.mk-menu-open` no longer sets `touch-action: none`.
+- Mobile audit (Playwright, 360/390px, 7 pages): no element wider than
+  the screen, no horizontal scroll.

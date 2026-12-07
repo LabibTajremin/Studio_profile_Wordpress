@@ -115,6 +115,8 @@ $mk_logo_mode     = mk_header_logo_mode();
  */
 ?>
 <div id="mk-mobile-menu" class="mk-mobile-menu" hidden>
+	<?php // The page behind the panel dims; tapping it closes the menu. ?>
+	<div class="mk-mobile-menu__panel" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Menu', 'maapkathi' ); ?>">
 	<div class="mk-mobile-menu__top">
 		<?php // The logo goes home, as everywhere else on the site. ?>
 		<a class="mk-mobile-menu__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
@@ -124,7 +126,10 @@ $mk_logo_mode     = mk_header_logo_mode();
 			<?php endif; ?>
 			<span><?php echo esc_html( $mk_studio_name ); ?></span>
 		</a>
-		<button type="button" class="mk-mobile-menu__close" aria-label="<?php esc_attr_e( 'Close menu', 'maapkathi' ); ?>">&times;</button>
+		<button type="button" class="mk-mobile-menu__close" aria-label="<?php esc_attr_e( 'Close menu', 'maapkathi' ); ?>">
+			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+			<span aria-hidden="true"><?php esc_html_e( 'Close', 'maapkathi' ); ?></span>
+		</button>
 	</div>
 	<ul>
 		<li style="--mk-stagger-index: 0">
@@ -139,6 +144,7 @@ $mk_logo_mode     = mk_header_logo_mode();
 	<?php if ( $mk_phone ) : ?>
 		<a class="mk-mobile-menu__call" href="<?php echo esc_attr( mk_tel_href( $mk_phone ) ); ?>"><?php esc_html_e( 'Call us', 'maapkathi' ); ?></a>
 	<?php endif; ?>
+	</div>
 </div>
 
 <?php get_template_part( 'parts/tabbar' ); ?>

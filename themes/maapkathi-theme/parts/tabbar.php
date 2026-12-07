@@ -106,8 +106,11 @@ $mk_tab_name  = mk_setting( 'studio_name', get_bloginfo( 'name' ) );
 		<?php $mk_tab_link( $mk_tab_right ); ?>
 	<?php endif; ?>
 
+	<?php // Opens the full menu; while it is open, the same button closes it ("Close"). ?>
 	<button type="button" class="mk-tabbar__item mk-menu-toggle--tab" data-mk-menu-open aria-expanded="false" aria-controls="mk-mobile-menu">
-		<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-		<span class="mk-tabbar__label"><?php esc_html_e( 'Menu', 'maapkathi' ); ?></span>
+		<svg class="mk-tabbar__icon-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+		<svg class="mk-tabbar__icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>
+		<span class="mk-tabbar__label mk-tabbar__label-open"><?php esc_html_e( 'Menu', 'maapkathi' ); ?></span>
+		<span class="mk-tabbar__label mk-tabbar__label-close"><?php esc_html_e( 'Close', 'maapkathi' ); ?></span>
 	</button>
 </nav>

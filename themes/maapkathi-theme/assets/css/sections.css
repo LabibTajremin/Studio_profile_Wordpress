@@ -1067,6 +1067,28 @@
 	.mk-showcase { cursor: grab; }
 }
 
+/* Six projects or fewer on a computer screen: one row of equal columns
+   filling the section, as many as there are projects, nothing to scroll
+   and no empty space after the last one (parts/section-projects-showcase.php). */
+@media (min-width: 992px) {
+	.mk-projects--showcase .mk-showcase.mk-showcase--fit {
+		margin-inline: 0;
+		padding-inline: 0;
+		overflow: visible;
+		cursor: auto;
+	}
+	.mk-showcase.mk-showcase--fit .mk-showcase__item {
+		flex: 1 1 0;
+		min-width: 0;
+		transform: none;
+		opacity: 1;
+	}
+	.mk-showcase-rail--fit .mk-showcase-rail__nav { display: none; }
+	/* Five or six columns are narrow: taller, so they still read as large. */
+	.mk-showcase.mk-showcase--narrow .mk-showcase__item { aspect-ratio: 2 / 3; }
+	.mk-showcase.mk-showcase--narrow .mk-showcase__title { font-size: 1.05rem; }
+}
+
 /* The rail and its arrows share a positioning context. */
 .mk-showcase-rail { position: relative; }
 

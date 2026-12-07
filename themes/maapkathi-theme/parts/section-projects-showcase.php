@@ -26,9 +26,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var \WP_Post[] $mk_data Projects to show.
  */
+
+// Up to six projects share the width of the section on a computer screen,
+// as many columns as there are projects (three featured: three columns,
+// four: four...), with nothing to scroll and no empty space after the last
+// one. More than six, and on phones and tablets, they scroll.
+$mk_showcase_count = count( $mk_data );
+$mk_showcase_fit   = $mk_showcase_count <= 6;
 ?>
-<div class="mk-showcase-rail" data-mk-showcase>
-	<ul class="mk-showcase" tabindex="0" role="list" aria-label="<?php esc_attr_e( 'Featured work', 'maapkathi' ); ?>">
+<div class="mk-showcase-rail<?php echo $mk_showcase_fit ? ' mk-showcase-rail--fit' : ''; ?>" data-mk-showcase>
+	<ul class="mk-showcase<?php echo $mk_showcase_fit ? ' mk-showcase--fit' : ''; ?><?php echo $mk_showcase_fit && $mk_showcase_count >= 5 ? ' mk-showcase--narrow' : ''; ?>" style="--mk-count: <?php echo (int) $mk_showcase_count; ?>" tabindex="0" role="list" aria-label="<?php esc_attr_e( 'Featured work', 'maapkathi' ); ?>">
 	<?php foreach ( $mk_data as $mk_showcase_project ) : ?>
 		<?php
 		$mk_showcase_title = get_the_title( $mk_showcase_project );
