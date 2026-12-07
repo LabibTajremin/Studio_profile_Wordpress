@@ -72,42 +72,12 @@ final class SettingsScreen {
 			$settings[ $image_key ] = absint( $_POST[ $image_key ] ?? 0 );
 		}
 
-		// FR-10: Partners display options. Bounds mirror the spec's ranges
-		// so a hand-edited form cannot post a 400-logo-tall marquee.
-		$settings['partners_layout']     = in_array( $_POST['partners_layout'] ?? '', array( 'grid', 'marquee' ), true ) ? sanitize_text_field( wp_unslash( $_POST['partners_layout'] ) ) : 'grid';
-		$settings['partners_per_row']    = max( 2, min( 6, absint( $_POST['partners_per_row'] ?? 5 ) ) );
-		$settings['partners_max_logo_h'] = max( 24, min( 160, absint( $_POST['partners_max_logo_h'] ?? 48 ) ) );
-		$settings['partners_greyscale']  = ! empty( $_POST['partners_greyscale'] );
-		$settings['partners_speed']      = max( 10, min( 120, absint( $_POST['partners_speed'] ?? 40 ) ) );
-		// FR-10: where the band's logos come from. Clients are offered so a
-		// "Trusted by" band does not mean entering every logo twice.
-		$settings['partners_source']     = in_array( $_POST['partners_source'] ?? '', array( 'partners', 'clients', 'both' ), true ) ? sanitize_text_field( wp_unslash( $_POST['partners_source'] ) ) : 'partners';
-		$settings['partners_background'] = in_array( $_POST['partners_background'] ?? '', array( 'none', 'surface', 'accent' ), true ) ? sanitize_text_field( wp_unslash( $_POST['partners_background'] ) ) : 'none';
-
-		// FR-04: Projects layout. The responsive column ladder is derived
-		// from the maximum rather than being five separate settings.
-		$settings['projects_layout']     = in_array( $_POST['projects_layout'] ?? '', array( 'showcase', 'grid', 'gallery' ), true ) ? sanitize_text_field( wp_unslash( $_POST['projects_layout'] ) ) : 'showcase';
-		$settings['gallery_max_columns'] = max( 2, min( 5, absint( $_POST['gallery_max_columns'] ?? 4 ) ) );
-		$settings['gallery_gutter']      = max( 0, min( 48, absint( $_POST['gallery_gutter'] ?? 16 ) ) );
-		$settings['gallery_per_load']    = max( 1, min( 60, absint( $_POST['gallery_per_load'] ?? 12 ) ) );
-		$settings['gallery_click']       = in_array( $_POST['gallery_click'] ?? '', array( 'lightbox', 'link' ), true ) ? sanitize_text_field( wp_unslash( $_POST['gallery_click'] ) ) : 'lightbox';
-
-		$settings['clients_show_name']            = ! empty( $_POST['clients_show_name'] );
 		$settings['blog_enabled']                 = ! empty( $_POST['blog_enabled'] );
 		$settings['vision_mission_enabled']       = ! empty( $_POST['vision_mission_enabled'] );
 		$settings['vision_text']                  = sanitize_textarea_field( wp_unslash( $_POST['vision_text'] ?? '' ) );
 		$settings['mission_text']                 = sanitize_textarea_field( wp_unslash( $_POST['mission_text'] ?? '' ) );
 		$settings['editor_verification_required'] = ! empty( $_POST['editor_verification_required'] );
 		$settings['show_admin_shield']            = ! empty( $_POST['show_admin_shield'] );
-
-		$socials = array();
-		foreach ( array( 'facebook', 'instagram', 'linkedin', 'twitter', 'pinterest' ) as $platform ) {
-			$url = esc_url_raw( wp_unslash( $_POST[ 'social_' . $platform ] ?? '' ) );
-			if ( $url ) {
-				$socials[ $platform ] = $url;
-			}
-		}
-		$settings['socials'] = $socials;
 
 		$settings['media_ratios'] = array(
 			'heroImage'      => '16:9',

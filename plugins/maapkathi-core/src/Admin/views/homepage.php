@@ -9,6 +9,7 @@
 declare( strict_types = 1 );
 
 use Maapkathi\Core\Admin\Screens\HomepageScreen;
+use Maapkathi\Core\Admin\SectionOptions;
 use Maapkathi\Core\Sections\SectionLayout;
 use Maapkathi\Core\Sections\SectionRegistry;
 
@@ -30,8 +31,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $mk_repeatable = SectionLayout::repeatable_types();
 $mk_extras     = HomepageScreen::extra_text_keys();
-$mk_site       = get_option( 'mk_site_settings', array() );
-$mk_reel_auto  = ! is_array( $mk_site ) || ! isset( $mk_site['reels_autoplay'] ) || (bool) $mk_site['reels_autoplay'];
 $mk_text_value = static function ( string $key ) use ( $text ): string {
 	return is_string( $text[ $key ] ?? null ) ? (string) $text[ $key ] : '';
 };
@@ -171,7 +170,7 @@ $mk_number     = 0;
 
 					<?php if ( ! $mk_is_hero ) : ?>
 						<details class="mk-home__text"<?php echo isset( $field_errors[ $mk_id ] ) ? ' open' : ''; ?>>
-							<summary><?php echo esc_html( 'reels' === $mk_type && $mk_original ? __( 'Edit text and video autoplay', 'maapkathi' ) : __( 'Edit text', 'maapkathi' ) ); ?></summary>
+							<summary><?php echo esc_html( $mk_original && SectionOptions::has( $mk_type ) ? __( 'Edit text and options', 'maapkathi' ) : __( 'Edit text', 'maapkathi' ) ); ?></summary>
 							<div class="mk-home__fields">
 								<?php if ( 'tagline' === $mk_type ) : ?>
 									<p>
@@ -201,16 +200,6 @@ $mk_number     = 0;
 									</p>
 								<?php endforeach; ?>
 
-								<?php if ( 'reels' === $mk_type && $mk_original ) : ?>
-									<p>
-										<label>
-											<input type="hidden" name="mk_reels_autoplay" value="0" />
-											<input type="checkbox" name="mk_reels_autoplay" value="1" <?php checked( $mk_reel_auto ); ?> />
-											<strong><?php esc_html_e( 'Autoplay videos', 'maapkathi' ); ?></strong>
-										</label>
-										<span class="description"><?php esc_html_e( 'The reel in the middle plays by itself inside its card, without sound, and the carousel moves to the next one every 12 seconds. Tapping it opens the video with sound. Instagram reels cannot autoplay and show their cover. Off: covers only, and the carousel moves every few seconds.', 'maapkathi' ); ?></span>
-									</p>
-								<?php endif; ?>
 
 								<p>
 									<label>
@@ -227,6 +216,12 @@ $mk_number     = 0;
 									<?php endif; ?>
 								</p>
 							</div>
+							<?php if ( $mk_original && SectionOptions::has( $mk_type ) ) : ?>
+								<div class="mk-home__options">
+									<h4 class="mk-home__options-title"><?php esc_html_e( 'Options for this section', 'maapkathi' ); ?></h4>
+									<?php SectionOptions::render( $mk_type ); ?>
+								</div>
+							<?php endif; ?>
 						</details>
 					<?php endif; ?>
 				</li>
@@ -263,7 +258,7 @@ $mk_number     = 0;
 				sprintf(
 					/* translators: 1: Appearance link, 2: Page headings link, 3: Site Text link. */
 					esc_html__( 'Colours, fonts and animation: %1$s. Headings on the other pages: %2$s. All other wording: %3$s.', 'maapkathi' ),
-					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance' ) ) . '">' . esc_html__( 'Appearance', 'maapkathi' ) . '</a>',
+					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance' ) ) . '">' . esc_html__( 'Design', 'maapkathi' ) . '</a>',
 					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-sections' ) ) . '">' . esc_html__( 'Page headings', 'maapkathi' ) . '</a>',
 					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-site-text' ) ) . '">' . esc_html__( 'Site Text', 'maapkathi' ) . '</a>'
 				),

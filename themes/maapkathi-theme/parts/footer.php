@@ -15,7 +15,6 @@ $mk_studio_name = mk_setting( 'studio_name', get_bloginfo( 'name' ) );
 $mk_email       = mk_setting( 'contact_email' );
 $mk_phone       = mk_setting( 'contact_phone' );
 $mk_address     = mk_setting( 'address' );
-$mk_socials     = (array) mk_setting( 'socials', array() );
 $mk_footer_note = mk_text( 'footer_note' );
 
 // FR-08/FR-09: which footer layout renders, and whether the copyright bar
@@ -24,6 +23,15 @@ $mk_footer_note = mk_text( 'footer_note' );
 $mk_footer       = mk_footer_settings();
 $mk_footer_style = (string) $mk_footer['style'];
 $mk_show_divider = ! empty( $mk_footer['show_divider'] );
+
+// Social links have one home, Footer → Social links: platform => address
+// for the ones switched on, for the Classic footer and the JSON-LD below.
+$mk_socials = array();
+foreach ( (array) $mk_footer['socials'] as $mk_social_row ) {
+	if ( ! empty( $mk_social_row['enabled'] ) && ! empty( $mk_social_row['url'] ) ) {
+		$mk_socials[ (string) $mk_social_row['platform'] ] = (string) $mk_social_row['url'];
+	}
+}
 
 // Organization JSON-LD (§12). NAP details are included only when set, so
 // we never publish an incomplete/misleading business record.

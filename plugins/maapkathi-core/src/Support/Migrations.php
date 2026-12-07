@@ -250,6 +250,27 @@ final class Migrations {
 			// had (Classic cards or Gallery); Settings can switch it back.
 			$settings['projects_layout'] = 'showcase';
 
+			// Social links were entered in two places (Settings for the
+			// Classic footer and search engines, Footer for the Modern
+			// footer). Footer → Social links is now the only one: the
+			// Settings links move there when it has none of its own.
+			$legacy = isset( $settings['socials'] ) && is_array( $settings['socials'] ) ? array_filter( $settings['socials'] ) : array();
+			if ( $legacy ) {
+				$footer = FooterSettings::get();
+				if ( empty( $footer['socials'] ) ) {
+					$footer['socials'] = array();
+					foreach ( $legacy as $platform => $url ) {
+						$footer['socials'][] = array(
+							'platform' => 'twitter' === $platform ? 'x' : (string) $platform,
+							'url'      => (string) $url,
+							'enabled'  => true,
+						);
+					}
+					update_option( FooterSettings::OPTION, FooterSettings::sanitize( $footer ) );
+				}
+			}
+			unset( $settings['socials'] );
+
 			update_option( 'mk_site_settings', $settings );
 		}
 

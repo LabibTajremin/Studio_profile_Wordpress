@@ -19,11 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var array<string,mixed> $map
  * @var string $notice
  */
-$socials = $settings['socials'] ?? array();
 ?>
 <div class="wrap mk-admin">
 	<h1><?php esc_html_e( 'Settings', 'maapkathi' ); ?></h1>
-	<p class="mk-admin-intro"><?php esc_html_e( 'Your studio\'s core information: name, logo, favicon, contact details, social links, SEO defaults, and which homepage sections are shown.', 'maapkathi' ); ?></p>
+	<p class="mk-admin-intro"><?php esc_html_e( 'Your studio\'s core information: name, logo, favicon, contact details, map, behaviour and SEO. Homepage sections and their options are on the Homepage screen; colours, fonts, header and motion on Design; the footer and social links on Footer.', 'maapkathi' ); ?></p>
 	<?php
 	if ( $notice ) :
 		?>
@@ -76,159 +75,38 @@ $socials = $settings['socials'] ?? array();
 			<tr><th><?php esc_html_e( 'Phone', 'maapkathi' ); ?></th><td><input type="text" name="contact_phone" value="<?php echo esc_attr( $settings['contact_phone'] ?? '' ); ?>" /></td></tr>
 			<tr><th><?php esc_html_e( 'WhatsApp', 'maapkathi' ); ?></th><td><input type="text" name="whatsapp" value="<?php echo esc_attr( $settings['whatsapp'] ?? '' ); ?>" /></td></tr>
 			<tr><th><?php esc_html_e( 'Address', 'maapkathi' ); ?></th><td><textarea name="address" rows="2" class="large-text"><?php echo esc_textarea( $settings['address'] ?? '' ); ?></textarea></td></tr>
-			<?php foreach ( array( 'facebook', 'instagram', 'linkedin', 'twitter', 'pinterest' ) as $platform ) : ?>
-				<tr><th><?php echo esc_html( ucfirst( $platform ) ); ?></th><td><input type="url" name="social_<?php echo esc_attr( $platform ); ?>" value="<?php echo esc_attr( $socials[ $platform ] ?? '' ); ?>" class="regular-text" /></td></tr>
-			<?php endforeach; ?>
-		</table>
-
-		<h2><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
-		<table class="form-table">
 			<tr>
-				<th><?php esc_html_e( 'Turning sections on and off', 'maapkathi' ); ?></th>
+				<th><?php esc_html_e( 'Social links', 'maapkathi' ); ?></th>
 				<td>
 					<?php
 					echo wp_kses(
 						sprintf(
-							/* translators: %s: link to the Homepage screen. */
-							esc_html__( 'Moved to the %s screen, together with their order and wording.', 'maapkathi' ),
-							'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
+							/* translators: %s: link to the Footer screen. */
+							esc_html__( 'Kept in one place: %s → Social links. They show in the footer and tell search engines which profiles are yours.', 'maapkathi' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-footer' ) ) . '">' . esc_html__( 'Footer', 'maapkathi' ) . '</a>'
 						),
 						array( 'a' => array( 'href' => array() ) )
 					);
 					?>
 				</td>
 			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Show client names', 'maapkathi' ); ?></th>
-				<td>
-					<label><input type="hidden" name="clients_show_name" value="0" /><input type="checkbox" name="clients_show_name" value="1" <?php checked( ! isset( $settings['clients_show_name'] ) || $settings['clients_show_name'] ); ?> /> <?php esc_html_e( 'On', 'maapkathi' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Show each client\'s name next to their logo in the "Trusted by" row. Turn this off for a logos-only wall. Clients with no logo uploaded always show their name, so the row never becomes a line of blank tiles.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr><td colspan="2"><p class="description"><?php esc_html_e( 'A section with no content underneath already hides itself — these switches are for hiding a section on purpose even when it has content.', 'maapkathi' ); ?></p></td></tr>
 		</table>
 
-		<h2><?php esc_html_e( 'Our Partners', 'maapkathi' ); ?></h2>
-		<p class="description"><?php esc_html_e( 'The logo band that sits directly above the footer, separating the last section from it. Add the logos under Partners (or Clients) in the menu — this section is only about how they are displayed. With no logos added, the section does not appear at all.', 'maapkathi' ); ?></p>
+		<h2><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
 		<table class="form-table">
 			<tr>
-				<th><?php esc_html_e( 'Logos to show', 'maapkathi' ); ?></th>
+				<th><?php esc_html_e( 'Sections and their options', 'maapkathi' ); ?></th>
 				<td>
 					<?php
-					$mk_partner_sources = array(
-						'partners' => __( 'Partners', 'maapkathi' ),
-						'clients'  => __( 'Clients', 'maapkathi' ),
-						'both'     => __( 'Partners and clients', 'maapkathi' ),
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: link to the Homepage screen. */
+							esc_html__( 'Everything about a homepage section — on/off, order, wording and its own options (Featured work layout, Partners logos, client names, reels autoplay, icon sizes) — is on the %s screen, inside that section.', 'maapkathi' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
+						),
+						array( 'a' => array( 'href' => array() ) )
 					);
-					foreach ( $mk_partner_sources as $mk_source_id => $mk_source_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="partners_source" value="<?php echo esc_attr( $mk_source_id ); ?>" <?php checked( (string) ( $settings['partners_source'] ?? 'partners' ), $mk_source_id ); ?> /> <?php echo esc_html( $mk_source_label ); ?></label>
-					<?php endforeach; ?>
-					<p class="description"><?php esc_html_e( 'Pick Clients to turn this into a "Trusted by" band without entering every logo twice. Whichever you pick, only records with a logo uploaded appear here — a client with no logo is skipped rather than shown as a gap.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Layout', 'maapkathi' ); ?></th>
-				<td>
-					<?php
-					$mk_partner_layouts = array(
-						'grid'    => __( 'Static grid', 'maapkathi' ),
-						'marquee' => __( 'Auto-scrolling band', 'maapkathi' ),
-					);
-					foreach ( $mk_partner_layouts as $mk_layout_id => $mk_layout_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="partners_layout" value="<?php echo esc_attr( $mk_layout_id ); ?>" <?php checked( (string) ( $settings['partners_layout'] ?? 'grid' ), $mk_layout_id ); ?> /> <?php echo esc_html( $mk_layout_label ); ?></label>
-					<?php endforeach; ?>
-					<p class="description"><?php esc_html_e( 'The scrolling band pauses when someone hovers over it, when the tab is hidden, and entirely for visitors who have asked their device to reduce motion.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Logos per row', 'maapkathi' ); ?></th>
-				<td><input type="number" min="2" max="6" name="partners_per_row" value="<?php echo esc_attr( (string) ( $settings['partners_per_row'] ?? 5 ) ); ?>" /></td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Maximum logo height', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="24" max="160" name="partners_max_logo_h" value="<?php echo esc_attr( (string) ( $settings['partners_max_logo_h'] ?? 48 ) ); ?>" /> px
-					<p class="description"><?php esc_html_e( 'Every logo is fitted inside this height with its proportions kept, so logos of different shapes and sizes still look consistent.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Scroll speed', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="10" max="120" name="partners_speed" value="<?php echo esc_attr( (string) ( $settings['partners_speed'] ?? 40 ) ); ?>" />
-					<?php esc_html_e( 'seconds per full loop', 'maapkathi' ); ?>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Grey out until hovered', 'maapkathi' ); ?></th>
-				<td><label><input type="hidden" name="partners_greyscale" value="0" /><input type="checkbox" name="partners_greyscale" value="1" <?php checked( ! isset( $settings['partners_greyscale'] ) || $settings['partners_greyscale'] ); ?> /> <?php esc_html_e( 'On', 'maapkathi' ); ?></label></td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Section background', 'maapkathi' ); ?></th>
-				<td>
-					<?php
-					$mk_partner_bgs = array(
-						'none'    => __( 'None', 'maapkathi' ),
-						'surface' => __( 'Subtle surface', 'maapkathi' ),
-						'accent'  => __( 'Accent tint', 'maapkathi' ),
-					);
-					foreach ( $mk_partner_bgs as $mk_bg_id => $mk_bg_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="partners_background" value="<?php echo esc_attr( $mk_bg_id ); ?>" <?php checked( (string) ( $settings['partners_background'] ?? 'none' ), $mk_bg_id ); ?> /> <?php echo esc_html( $mk_bg_label ); ?></label>
-					<?php endforeach; ?>
-				</td>
-			</tr>
-		</table>
-
-		<h2><?php esc_html_e( 'Featured work layout', 'maapkathi' ); ?></h2>
-		<table class="form-table">
-			<tr>
-				<th><?php esc_html_e( 'Layout style', 'maapkathi' ); ?></th>
-				<td>
-					<?php
-					$mk_project_layouts = array(
-						'showcase' => __( 'Showcase — scrolling rail of large photos (default)', 'maapkathi' ),
-						'grid'     => __( 'Classic — cards with titles and text', 'maapkathi' ),
-						'gallery'  => __( 'Gallery — photos at their own shape', 'maapkathi' ),
-					);
-					foreach ( $mk_project_layouts as $mk_project_layout_id => $mk_project_layout_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="projects_layout" value="<?php echo esc_attr( $mk_project_layout_id ); ?>" <?php checked( (string) ( $settings['projects_layout'] ?? 'showcase' ), $mk_project_layout_id ); ?> /> <?php echo esc_html( $mk_project_layout_label ); ?></label>
-					<?php endforeach; ?>
-					<p class="description"><?php esc_html_e( 'Showcase shows every featured project (at least three) as large photos in one row that scrolls sideways: drag, swipe or use the arrows, and it glides on by itself until someone touches it. Tiles shrink and fade at the edges and the photos drift as it moves; hovering one slides up its title and category. Classic is the older card layout with a title and a line of text under each photo. Gallery keeps every photo at its own shape and packs them together, so wide, tall and square shots can sit in one wall without any of them being cropped.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Most columns', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="2" max="5" name="gallery_max_columns" value="<?php echo esc_attr( (string) ( $settings['gallery_max_columns'] ?? 4 ) ); ?>" />
-					<p class="description"><?php esc_html_e( 'On the widest screens. Narrower screens step down from here automatically, to a single column on small phones.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Gap between photos', 'maapkathi' ); ?></th>
-				<td><input type="number" min="0" max="48" name="gallery_gutter" value="<?php echo esc_attr( (string) ( $settings['gallery_gutter'] ?? 16 ) ); ?>" /> px</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Photos shown at first', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="1" max="60" name="gallery_per_load" value="<?php echo esc_attr( (string) ( $settings['gallery_per_load'] ?? 12 ) ); ?>" />
-					<p class="description"><?php esc_html_e( 'A "Load more" button appears when there are more than this. Loading more adds to what is already on screen without moving it.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( 'Clicking a photo', 'maapkathi' ); ?></th>
-				<td>
-					<?php
-					$mk_gallery_clicks = array(
-						'lightbox' => __( 'Opens it full size', 'maapkathi' ),
-						'link'     => __( 'Goes to the project page', 'maapkathi' ),
-					);
-					foreach ( $mk_gallery_clicks as $mk_click_id => $mk_click_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="gallery_click" value="<?php echo esc_attr( $mk_click_id ); ?>" <?php checked( (string) ( $settings['gallery_click'] ?? 'lightbox' ), $mk_click_id ); ?> /> <?php echo esc_html( $mk_click_label ); ?></label>
-					<?php endforeach; ?>
+					?>
 				</td>
 			</tr>
 		</table>

@@ -596,6 +596,27 @@ mobile 69 → 99, TBT 1000 → 30ms. Not re-measured on Hostinger yet.
 Plugin and theme versions are now 1.2.0 (were 0.1.0 forever), so an
 uploaded zip shows as newer than the installed copy.
 
+### One place per setting (admin reorganised)
+- Menu grouped Site / Content / Text / Inbox / Admin with small headings
+  (`Menu::menu_groups()`, `order_menu()` at admin_menu 999; unknown content
+  types join Content). "Appearance" renamed **Design** (WordPress has its
+  own Appearance menu).
+- Section-only options moved from Settings/Appearance into the section's row
+  on Homepage (`Admin\SectionOptions`, views in `views/section-options/`):
+  Featured work layout, Partners band, client names, reels autoplay,
+  Services/values icons. Storage keys unchanged; every screen's save now
+  only writes its own fields (Design merges over saved theme settings;
+  `header_follow_accent` got its hidden 0).
+- Social links: only Footer → Social links. Migration 1.2.0 copies the old
+  Settings links there when the footer has none (twitter → x) and drops
+  the old key; the Classic footer and JSON-LD `sameAs` read the footer's.
+- Removed the no-op "Hero style" row from Design.
+- Verified in Docker with Playwright: options save from Homepage and survive
+  Settings and Design saves; front end reflects them; social migration.
+- Not merged yet (deliberately): Settings → Contact (email/phone/address,
+  used by the header button, Contact page, Classic footer, JSON-LD) vs
+  Footer → Contact lines (free-form lines for the Modern footer only).
+
 ### Hero text position, reels minimum, links in new tabs
 - Hero screen → **Text position**: a 3 x 3 picker (top/middle/bottom ×
   left/centre/right, default centre), stored as

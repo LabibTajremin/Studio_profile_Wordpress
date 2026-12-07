@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $is_custom_preset = 'custom' === $settings['motion_preset'];
 ?>
 <div class="wrap mk-admin">
-	<h1><?php esc_html_e( 'Appearance', 'maapkathi' ); ?></h1>
+	<h1><?php esc_html_e( 'Design', 'maapkathi' ); ?></h1>
 	<p class="mk-admin-intro"><?php esc_html_e( 'How the whole public site looks: light/dark mode, brand accent colour, background tone, fonts, corner rounding, and every motion setting. Changes apply site-wide the moment you save.', 'maapkathi' ); ?></p>
 	<form method="post">
 		<?php wp_nonce_field( 'mk_save_appearance', 'mk_appearance_nonce' ); ?>
@@ -177,7 +177,7 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 				<td>
 					<label>
 						<input type="hidden" name="mk_theme_settings[header_follow_accent]" value="0" />
-						<input type="checkbox" id="mk-header-follow-accent" name="mk_theme_settings[header_follow_accent]" value="1" <?php checked( ! empty( $settings['header_follow_accent'] ) ); ?> />
+						<input type="hidden" name="mk_theme_settings[header_follow_accent]" value="0" /><input type="checkbox" id="mk-header-follow-accent" name="mk_theme_settings[header_follow_accent]" value="1" <?php checked( ! empty( $settings['header_follow_accent'] ) ); ?> />
 						<?php esc_html_e( 'Header background follows accent colour', 'maapkathi' ); ?>
 					</label>
 					<p class="description"><?php esc_html_e( 'On by default, which is how the header has always behaved. Uncheck to give the header a colour of its own.', 'maapkathi' ); ?></p>
@@ -310,34 +310,6 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 				</td>
 			</tr>
 			<tr>
-				<th><?php esc_html_e( '9e. Services icon size', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="24" max="160" name="mk_theme_settings[services_icon_size]" value="<?php echo esc_attr( (string) $settings['services_icon_size'] ); ?>" /> px
-					<p class="description"><?php esc_html_e( 'Applies to the Services section on the homepage and the Services page. Shrinks to 60% of this on phones so the icon and title stay side by side.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( '9f. Services icon position', 'maapkathi' ); ?></th>
-				<td>
-					<?php
-					$mk_icon_positions = array(
-						'beside' => __( 'Beside the title', 'maapkathi' ),
-						'above'  => __( 'Above the title', 'maapkathi' ),
-					);
-					foreach ( $mk_icon_positions as $mk_position_id => $mk_position_label ) :
-						?>
-						<label style="margin-right:1.5em"><input type="radio" name="mk_theme_settings[services_icon_position]" value="<?php echo esc_attr( $mk_position_id ); ?>" <?php checked( (string) $settings['services_icon_position'], $mk_position_id ); ?> /> <?php echo esc_html( $mk_position_label ); ?></label>
-					<?php endforeach; ?>
-				</td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( '9g. "What we stand for" icon size', 'maapkathi' ); ?></th>
-				<td>
-					<input type="number" min="24" max="160" name="mk_theme_settings[values_icon_size]" value="<?php echo esc_attr( (string) $settings['values_icon_size'] ); ?>" /> px
-					<p class="description"><?php esc_html_e( 'Pick each item\'s icon on its own edit screen, under Values.', 'maapkathi' ); ?></p>
-				</td>
-			</tr>
-			<tr>
 				<th><?php esc_html_e( '10. Radius', 'maapkathi' ); ?></th>
 				<td>
 					<?php foreach ( Fonts::RADIUS_SCALE as $mk_radius_id => $px ) : ?>
@@ -360,14 +332,6 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 			<tr>
 				<th><?php esc_html_e( '13. Glass', 'maapkathi' ); ?></th>
 				<td><label><input type="hidden" name="mk_theme_settings[glass]" value="0" /><input type="checkbox" name="mk_theme_settings[glass]" value="1" <?php checked( $settings['glass'] ); ?> /> <?php esc_html_e( 'On', 'maapkathi' ); ?></label></td>
-			</tr>
-			<tr>
-				<th><?php esc_html_e( '14. Hero style', 'maapkathi' ); ?></th>
-				<td>
-					<p class="description">
-						<?php esc_html_e( 'The hero always fills the full page. Whatever image, GIF or video you upload is scaled to cover it, so this is not adjustable.', 'maapkathi' ); ?>
-					</p>
-				</td>
 			</tr>
 		</table>
 
