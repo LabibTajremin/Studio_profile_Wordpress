@@ -71,9 +71,8 @@ final class SectionOptions {
 	 */
 	public static function save(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by the calling screen.
-		$post = wp_unslash( $_POST );
+		$post = (array) wp_unslash( $_POST );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
-		$post = is_array( $post ) ? $post : array();
 
 		$site = get_option( 'mk_site_settings', array() );
 		$site = is_array( $site ) ? $site : array();
