@@ -26,7 +26,8 @@ if ( ! function_exists( 'mk_tabbar_icon' ) ) {
 	 * @return string SVG markup (fixed, safe).
 	 */
 	function mk_tabbar_icon( string $label, string $href ): string {
-		$text  = strtolower( $label . ' ' . $href );
+		$text = strtolower( $label . ' ' . $href );
+
 		// Each entry: words that pick it (a regular expression), then the icon.
 		$paths = array(
 			array( 'work|project|portfolio|gallery|কাজ|প্রজেক্ট', '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' ),

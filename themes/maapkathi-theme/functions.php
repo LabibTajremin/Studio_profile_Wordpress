@@ -904,7 +904,8 @@ function mk_theme_delay_third_party( string $tag, string $handle, string $src ):
 		return $tag;
 	}
 
-	return (string) preg_replace( '#<script\b([^>]*?)\ssrc=#i', '<script type="text/mk-delayed"$1 data-mk-src=', $tag, 1 );
+	// Rewrites a tag WordPress already built from an enqueued script; nothing new is printed here.
+	return (string) preg_replace( '#<script\b([^>]*?)\ssrc=#i', '<script type="text/mk-delayed"$1 data-mk-src=', $tag, 1 ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
 }
 add_filter( 'script_loader_tag', 'mk_theme_delay_third_party', 20, 3 );
 
