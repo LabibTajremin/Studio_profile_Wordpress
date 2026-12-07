@@ -50,6 +50,18 @@ final class SiteText {
 					'label' => __( 'Featured projects heading', 'maapkathi' ),
 				),
 				array(
+					'key'   => 'home_reels_heading',
+					'label' => __( 'Reels heading', 'maapkathi' ),
+				),
+				array(
+					'key'   => 'home_reels_subtitle',
+					'label' => __( 'Reels subtitle (above the reels)', 'maapkathi' ),
+				),
+				array(
+					'key'   => 'home_reels_footnote',
+					'label' => __( 'Reels note (below the reels, optional)', 'maapkathi' ),
+				),
+				array(
 					'key'   => 'home_services_heading',
 					'label' => __( 'Services heading', 'maapkathi' ),
 				),
@@ -213,6 +225,9 @@ final class SiteText {
 			'home_clients_heading'      => __( 'Trusted by', 'maapkathi' ),
 			'home_categories_heading'   => __( 'What we do', 'maapkathi' ),
 			'home_projects_heading'     => __( 'Featured work', 'maapkathi' ),
+			'home_reels_heading'        => __( 'Watch on reels, order if you like it', 'maapkathi' ),
+			'home_reels_subtitle'       => __( 'Real customers, real unboxings — tap a reel to watch and order the product in it.', 'maapkathi' ),
+			'home_reels_footnote'       => '',
 			'home_services_heading'     => __( 'Services', 'maapkathi' ),
 			'home_stats_heading'        => __( 'By the numbers', 'maapkathi' ),
 			'home_values_heading'       => __( 'What we stand for', 'maapkathi' ),

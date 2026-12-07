@@ -1,5 +1,35 @@
 # Build status — honest checklist
 
+## Reels section (homepage)
+
+New `mk_reel` content type (**Maapkathi → Reels**) and a `reels` homepage
+section: a cover-flow carousel (centre card large, others fanned behind,
+autoplay with pause, arrows, dots, swipe, arrow keys). It is a normal
+section in the layout, so it has an order number and an on/off switch on
+**Appearance → Homepage sections** and in the **Section Builder**. Heading,
+subtitle and an optional note below are editable in **Site Text**
+(`home_reels_heading`, `home_reels_subtitle`, `home_reels_footnote`) or per
+section on the **Sections** screen.
+
+- Each reel: link + featured image (cover) + label, price, duration, button
+  text/link. Links accepted: Facebook, Instagram, TikTok, YouTube (Shorts
+  and normal videos), Vimeo — parsed by `Video\ReelEmbed`, which rebuilds
+  the player URL from the id; the pasted link never becomes an iframe src.
+  Unsupported links are dropped from the homepage, flagged with an admin
+  notice and a "Platform" column in the Reels list.
+- `Video\ReelLinks` (save hook): expands TikTok short links, and when no
+  featured image is set fetches the cover from YouTube / TikTok oEmbed /
+  Vimeo oEmbed into the media library. Facebook and Instagram need an app
+  token for that, so the admin uploads those covers.
+- Tapping the centre card plays the video in a `<dialog>`; without JS the
+  row scrolls horizontally and each card links to the video.
+- **Verified:** Docker WP stack: section in layout, 5/6 test links kept
+  (example.com dropped), front page renders, Playwright screenshot, no JS
+  errors. `tests/Unit/Video/ReelEmbedTest.php` cases run via a standalone
+  script (25/25). **Not verified:** real embeds playing (needs public
+  internet + real public videos), cover auto-fetch (the sandboxed WP
+  container could not reach i.ytimg.com).
+
 ## Our Partners band disappeared after saving Settings (fixed)
 
 The Settings screen saved `section_partners_enabled` but its form had no

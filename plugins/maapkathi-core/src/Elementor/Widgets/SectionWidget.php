@@ -63,6 +63,7 @@ abstract class SectionWidget extends Widget_Base {
 			'clients'      => 'eicon-logo',
 			'categories'   => 'eicon-folder-o',
 			'projects'     => 'eicon-gallery-grid',
+			'reels'        => 'eicon-video-playlist',
 			'services'     => 'eicon-bullet-list',
 			'stats'        => 'eicon-counter',
 			'values'       => 'eicon-info-circle-o',

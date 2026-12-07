@@ -472,6 +472,8 @@ if ( ! function_exists( 'mk_section' ) ) {
 		$type     = '' !== $state['type'] ? $state['type'] : $id;
 		$text_key = (string) ( $registry[ $type ]['text_key'] ?? '' );
 
+		$subtitle_key = (string) ( $registry[ $type ]['subtitle_key'] ?? '' );
+
 		// A duplicated section carries its own title. Only the original
 		// instance reads the shared Site Text field, so renaming one copy
 		// cannot rename every other copy of the same type.
@@ -484,7 +486,11 @@ if ( ! function_exists( 'mk_section' ) ) {
 			// Site Text already falls back to the shipped default when a
 			// field is cleared, so a blank title can never reach the page.
 			'title'      => $title,
-			'subtitle'   => $state['subtitle'],
+			// A type may also ship its subtitle as a Site Text field; as
+			// with the title, only the original instance reads it.
+			'subtitle'   => '' === trim( $state['subtitle'] ) && $id === $type && '' !== $subtitle_key
+				? mk_text( $subtitle_key )
+				: $state['subtitle'],
 			'anchor'     => $state['anchor'],
 			'show_title' => $state['show_title'],
 		);

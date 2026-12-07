@@ -109,6 +109,11 @@ add_action(
 			);
 		}
 
+		// The reels carousel only ships where the reels section renders.
+		if ( mk_theme_has_reels_section() ) {
+			wp_enqueue_script( 'maapkathi-reels', mk_asset_url( '/assets/js/reels.js' ), array(), mk_asset_version( '/assets/js/reels.js' ), true );
+		}
+
 		// The marquee script only exists to pause the band in a hidden tab,
 		// so it is pointless anywhere the band is not a marquee.
 		if ( mk_theme_has_partner_marquee() ) {
@@ -566,6 +571,26 @@ function mk_theme_has_showcase_rail(): bool {
 
 	return 'showcase' === mk_setting( 'projects_layout', 'showcase' )
 		&& (bool) mk_setting( 'section_projects_enabled', true );
+}
+
+/**
+ * Whether the reels section renders on this request: the front page, with
+ * a switched-on reels section in the layout and at least one playable reel.
+ *
+ * @return bool
+ */
+function mk_theme_has_reels_section(): bool {
+	if ( ! is_front_page() || ! function_exists( 'mk_section_layout' ) || ! function_exists( 'mk_content' ) ) {
+		return false;
+	}
+
+	foreach ( mk_section_layout() as $row ) {
+		if ( 'reels' === $row['type'] && ! empty( $row['enabled'] ) ) {
+			return (bool) mk_content( 'reels' );
+		}
+	}
+
+	return false;
 }
 
 /**

@@ -26,6 +26,7 @@ use Maapkathi\Core\Rest\HealthController;
 use Maapkathi\Core\Rest\PlaceholderController;
 use Maapkathi\Core\Approval\ApprovalService;
 use Maapkathi\Core\Fields\MetaBoxes;
+use Maapkathi\Core\Video\ReelLinks;
 use Maapkathi\Core\Seo\Seo;
 use Maapkathi\Core\Cli\SeedCommand;
 use Maapkathi\Core\Setup\SetupWizard;
@@ -102,6 +103,7 @@ final class Plugin {
 		( new HealthController() )->register_hooks();
 		( new PlaceholderController() )->register_hooks();
 		( new MetaBoxes() )->register_hooks();
+		( new ReelLinks() )->register_hooks();
 		( new Seo() )->register_hooks();
 		( new Security() )->register_hooks();
 		( new Mailer() )->register_hooks();

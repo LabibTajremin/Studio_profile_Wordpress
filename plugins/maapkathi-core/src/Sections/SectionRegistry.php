@@ -33,7 +33,7 @@ final class SectionRegistry {
 	 * 'text_key' points at the Site Text field that already holds the
 	 * heading, so the two do not become two competing sources of truth.
 	 *
-	 * @return array<string,array{label:string,anchor:string,text_key:string,page:string,core:bool}>
+	 * @return array<string,array{label:string,anchor:string,text_key:string,subtitle_key?:string,page:string,core:bool}>
 	 */
 	public static function all(): array {
 		return array(
@@ -71,6 +71,14 @@ final class SectionRegistry {
 				'text_key' => 'home_projects_heading',
 				'page'     => 'home',
 				'core'     => true,
+			),
+			'reels'         => array(
+				'label'        => __( 'Reels', 'maapkathi' ),
+				'anchor'       => 'reels',
+				'text_key'     => 'home_reels_heading',
+				'subtitle_key' => 'home_reels_subtitle',
+				'page'         => 'home',
+				'core'         => false,
 			),
 			'services'      => array(
 				'label'    => __( 'Services', 'maapkathi' ),
