@@ -91,7 +91,7 @@ final class ImageSizes {
 			array(
 				'post_type'      => 'attachment',
 				'post_status'    => 'inherit',
-				'post_mime_type' => array( 'image/png', 'image/jpeg', 'image/webp' ),
+				'post_mime_type' => 'image',
 				'posts_per_page' => 20,
 				'fields'         => 'ids',
 				'orderby'        => 'ID',

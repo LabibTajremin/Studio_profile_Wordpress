@@ -939,6 +939,7 @@ if ( ! function_exists( 'mk_theme_nav_icon' ) ) {
 			array( 'blog|news|journal|article|ব্লগ', '<path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>' ),
 			array( 'shop|store|product|দোকান', '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' ),
 		);
+
 		$path = '<circle cx="12" cy="12" r="3.5"/>';
 		foreach ( $paths as $entry ) {
 			if ( preg_match( '/' . $entry[0] . '/u', $text ) ) {
