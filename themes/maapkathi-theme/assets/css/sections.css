@@ -120,6 +120,10 @@
 	display: block;
 }
 .mk-hero__embed { background-size: cover; background-position: center; }
+/* The player is loaded late (motion-engine.js); until it has, the poster
+   underneath shows instead of an empty or black frame. */
+.mk-hero__embed iframe { opacity: 0; transition: opacity 0.6s ease; }
+.mk-hero__embed iframe.is-loaded { opacity: 1; }
 
 /* Slide changes wash the hero through to light and back (motion-engine.js
    toggles .is-transitioning and swaps the slide at the peak), so the two

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Maapkathi Core
  * Description:       Content, storage, roles, approval workflow and business logic for the Maapkathi Studio site. The theme renders; this plugin owns everything else.
- * Version:            0.1.0
+ * Version:            1.2.0
  * Requires at least:  6.4
  * Requires PHP:       8.1
  * Author:             Maapkathi Studio

@@ -34,8 +34,8 @@ $mk_logo_mode     = mk_header_logo_mode();
 				$mk_light_src = $mk_logo_light ? $mk_logo_light : $mk_logo_dark;
 				$mk_dark_src  = $mk_logo_dark ? $mk_logo_dark : $mk_logo_light;
 				?>
-				<img class="mk-logo__img mk-logo__img--light" src="<?php echo esc_url( $mk_light_src ); ?>" alt="<?php echo esc_attr( $mk_studio_name ); ?>" />
-				<img class="mk-logo__img mk-logo__img--dark" src="<?php echo esc_url( $mk_dark_src ); ?>" alt="<?php echo esc_attr( $mk_studio_name ); ?>" />
+				<img class="mk-logo__img mk-logo__img--light" src="<?php echo esc_url( $mk_light_src ); ?>"<?php mk_theme_the_logo_attrs( (string) $mk_light_src ); ?> alt="<?php echo esc_attr( $mk_studio_name ); ?>" />
+				<img class="mk-logo__img mk-logo__img--dark" src="<?php echo esc_url( $mk_dark_src ); ?>"<?php mk_theme_the_logo_attrs( (string) $mk_dark_src ); ?> alt="<?php echo esc_attr( $mk_studio_name ); ?>" />
 			<?php else : ?>
 				<img class="mk-logo__mark" src="<?php echo esc_url( mk_default_mark_url() ); ?>" alt="" aria-hidden="true" />
 			<?php endif; ?>
