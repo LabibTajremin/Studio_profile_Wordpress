@@ -371,7 +371,7 @@ function mk_theme_attachment_id( string $url ): int {
 }
 
 /**
- * srcset / sizes / intrinsic size for an image URL, when it is a media
+ * The srcset, sizes and intrinsic size for an image URL, when it is a media
  * library upload; empty strings and zeros otherwise.
  *
  * @param string $url   Image URL.
@@ -423,7 +423,7 @@ function mk_theme_the_srcset( string $url, string $sizes ): void {
 }
 
 /**
- * width/height and a srcset sized to how the logo actually renders.
+ * Width/height and a srcset sized to how the logo actually renders.
  *
  * The header shows the logo 36px tall (base.css), but the uploaded file
  * was sent at full size — a 225KB PNG that was the homepage's largest

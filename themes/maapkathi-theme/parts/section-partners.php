@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$mk_partners_source = (string) mk_setting( 'partners_source', 'partners' );
 // The band sits above the footer on every page, outside the homepage
 // loop, so it follows the Partners switch on the Homepage screen itself.
+$mk_partners_source = (string) mk_setting( 'partners_source', 'partners' );
 $mk_partners_on     = ! class_exists( '\\Maapkathi\\Core\\Sections\\SectionLayout' ) || \Maapkathi\Core\Sections\SectionLayout::is_type_enabled( 'partners' );
 $mk_partners        = $mk_partners_on ? mk_content( 'logo_wall', $mk_partners_source ) : array();
 
