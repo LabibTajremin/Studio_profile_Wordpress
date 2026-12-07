@@ -1067,6 +1067,10 @@
 	.mk-showcase { cursor: grab; }
 }
 
+/* Copies made for the moving row exist only while it moves. */
+.mk-showcase__item.is-clone { display: none; }
+.mk-showcase-rail.is-looping .mk-showcase__item.is-clone { display: block; }
+
 /* Six projects or fewer on a computer screen: one row of equal columns
    filling the section, as many as there are projects, nothing to scroll
    and no empty space after the last one (parts/section-projects-showcase.php). */
@@ -1084,6 +1088,18 @@
 		opacity: 1;
 	}
 	.mk-showcase-rail--fit .mk-showcase-rail__nav { display: none; }
+	/* The row moving by itself (showcase.js): same columns, one project
+	   per step, with copies following so there is never a gap. */
+	.mk-showcase-rail--fit.is-looping { overflow: hidden; }
+	.mk-showcase-rail--fit.is-looping .mk-showcase {
+		transition: transform 0.95s cubic-bezier(0.65, 0, 0.35, 1);
+		will-change: transform;
+		cursor: auto;
+	}
+	.mk-showcase-rail--fit.is-looping .mk-showcase.is-jumping { transition: none; }
+	.mk-showcase-rail--fit.is-looping .mk-showcase .mk-showcase__item {
+		flex: 0 0 calc((100% - (var(--mk-count) - 1) * var(--mk-showcase-gap, 1rem)) / var(--mk-count));
+	}
 	/* Five or six columns are narrow: taller, so they still read as large. */
 	.mk-showcase.mk-showcase--narrow .mk-showcase__item { aspect-ratio: 2 / 3; }
 	.mk-showcase.mk-showcase--narrow .mk-showcase__title { font-size: 1.05rem; }
