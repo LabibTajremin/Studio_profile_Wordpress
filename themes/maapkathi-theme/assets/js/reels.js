@@ -274,11 +274,16 @@
 			iframe.title = ( item.querySelector( '.mk-reel__title' ) || {} ).textContent || 'Video';
 			iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';
 			iframe.allowFullscreen = true;
-			// The platform's own links inside the player ("Watch on
-			// Facebook", the logo, the author) must not take this tab away
-			// from the site: the sandbox lets them open a new tab but never
-			// navigate the page itself.
-			iframe.setAttribute( 'sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms' );
+			// YouTube and Vimeo play happily in a sandbox that stops their
+			// links from taking this tab away from the site (they can still
+			// open a new tab). Facebook, Instagram and TikTok refuse to play
+			// sandboxed ("Video unavailable"), so they get none; the "Watch
+			// more" button under the player is the way out to them, and it
+			// always opens a new tab.
+			var platform = item.getAttribute( 'data-platform' ) || '';
+			if ( 'youtube' === platform || 'vimeo' === platform ) {
+				iframe.setAttribute( 'sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms' );
+			}
 			iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 			frame.setAttribute( 'data-platform', item.getAttribute( 'data-platform' ) || '' );
 
