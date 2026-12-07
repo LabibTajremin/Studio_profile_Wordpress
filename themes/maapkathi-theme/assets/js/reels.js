@@ -274,6 +274,11 @@
 			iframe.title = ( item.querySelector( '.mk-reel__title' ) || {} ).textContent || 'Video';
 			iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';
 			iframe.allowFullscreen = true;
+			// The platform's own links inside the player ("Watch on
+			// Facebook", the logo, the author) must not take this tab away
+			// from the site: the sandbox lets them open a new tab but never
+			// navigate the page itself.
+			iframe.setAttribute( 'sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms' );
 			iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 			frame.setAttribute( 'data-platform', item.getAttribute( 'data-platform' ) || '' );
 			frame.innerHTML = '';

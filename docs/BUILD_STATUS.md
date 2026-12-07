@@ -596,6 +596,26 @@ mobile 69 → 99, TBT 1000 → 30ms. Not re-measured on Hostinger yet.
 Plugin and theme versions are now 1.2.0 (were 0.1.0 forever), so an
 uploaded zip shows as newer than the installed copy.
 
+### Hero text position, reels minimum, links in new tabs
+- Hero screen → **Text position**: a 3 x 3 picker (top/middle/bottom ×
+  left/centre/right, default centre), stored as
+  `mk_site_settings['hero_text_position']`, rendered as
+  `.mk-hero--text-{pos}`; same in both site styles. Hero headline 2px
+  smaller.
+- Demo reels now top the site up to **three** (existing reels are kept and
+  count; a demo whose link is already used is skipped). Once only.
+- Migration 1.2.0 also inserts the Reels row straight after Featured work
+  when the stored layout predates Reels (otherwise it was appended at the
+  bottom), and moves Featured work to Showcase from any layout.
+- Every link to another site opens in a new tab (`initExternalLinks` in
+  motion-engine.js, set at click time). The reel player dialog's iframe is
+  sandboxed without top navigation, so links inside a Facebook/TikTok
+  player can no longer take the tab away from the site.
+- Verified in Docker with Playwright: positions render (desktop + 390px),
+  the admin picker saves, migration from 1.1.1 on a Classic site gives
+  Reels after Featured work with 3 reels, external links get
+  `target=_blank`.
+
 ### Reels: video autoplay
 - The centre reel plays its video silently inside the card (YouTube, Vimeo,
   TikTok, Facebook; Instagram cannot autoplay and keeps its cover). Tapping

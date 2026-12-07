@@ -43,6 +43,7 @@ final class HeroScreen {
 		$site_settings = get_option( 'mk_site_settings', array() );
 		$slides        = $site_settings['hero_slides'] ?? array();
 		$duration      = (int) ( $site_settings['hero_slide_duration'] ?? MK_HERO_SLIDE_SECONDS );
+		$text_position = self::text_position( $site_settings['hero_text_position'] ?? '' );
 
 		require MK_PLUGIN_DIR . 'src/Admin/views/hero.php';
 	}
@@ -65,6 +66,7 @@ final class HeroScreen {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce already verified in render() before this method is called.
 		$duration                             = absint( $_POST['hero_slide_duration'] ?? MK_HERO_SLIDE_SECONDS );
 		$site_settings['hero_slide_duration'] = max( 3, min( 20, $duration ) );
+		$site_settings['hero_text_position']  = self::text_position( sanitize_key( wp_unslash( $_POST['hero_text_position'] ?? '' ) ) );
 
 		$raw_slides = wp_unslash( $_POST['slides'] ?? array() );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
@@ -114,5 +116,31 @@ final class HeroScreen {
 		$site_settings['hero_slides'] = array_slice( $slides, 0, self::MAX_SLIDES );
 
 		update_option( 'mk_site_settings', $site_settings );
+	}
+
+	/**
+	 * Where the hero's text can sit over the picture: a 3 x 3 grid, row
+	 * by row from the top left. Same in both site styles.
+	 */
+	public const TEXT_POSITIONS = array(
+		'top-left',
+		'top-center',
+		'top-right',
+		'middle-left',
+		'center',
+		'middle-right',
+		'bottom-left',
+		'bottom-center',
+		'bottom-right',
+	);
+
+	/**
+	 * A valid text position, falling back to the centre.
+	 *
+	 * @param mixed $value Stored or posted value.
+	 * @return string
+	 */
+	public static function text_position( $value ): string {
+		return in_array( $value, self::TEXT_POSITIONS, true ) ? (string) $value : 'center';
 	}
 }

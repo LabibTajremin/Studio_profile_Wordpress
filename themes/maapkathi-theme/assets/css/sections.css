@@ -172,7 +172,7 @@
 }
 .mk-hero__headline {
 	font-family: var(--font-hero);
-	font-size: clamp(2.2rem, 6.5vw, 4.5rem);
+	font-size: clamp(calc(2.2rem - 2px), calc(6.5vw - 2px), calc(4.5rem - 2px));
 	line-height: 1.05;
 	margin: 0;
 	color: #fff;
@@ -184,6 +184,20 @@
 	margin: 0;
 	opacity: 0.92;
 }
+
+/* Text position (Hero screen → Text position). The copy keeps the
+   centre's padding and width rules; these only move it and set its
+   alignment. Top positions clear the overlaid site header; bottom ones
+   clear the slide dots. */
+.mk-hero[class*="mk-hero--text-top"] .mk-hero__copy { align-self: start; padding-top: clamp(6.5rem, 14vh, 9rem); }
+.mk-hero[class*="mk-hero--text-bottom"] .mk-hero__copy { align-self: end; padding-bottom: clamp(3.5rem, 8vh, 5rem); }
+.mk-hero[class*="-left"] .mk-hero__copy,
+.mk-hero[class*="-right"] .mk-hero__copy {
+	max-width: min(640px, 88vw);
+	margin-inline: clamp(0.25rem, 4vw, 3rem);
+}
+.mk-hero[class*="-left"] .mk-hero__copy { justify-self: start; text-align: left; align-items: flex-start; }
+.mk-hero[class*="-right"] .mk-hero__copy { justify-self: end; text-align: right; align-items: flex-end; }
 
 /* Hero style variants removed: the hero is always full-bleed, full viewport.
    Any uploaded image/GIF/video fills it via object-fit: cover (see .mk-hero__media). */

@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var array<int,array<string,mixed>> $slides
  * @var int    $duration
+ * @var string $text_position
  * @var string $notice
  */
 
@@ -76,6 +77,35 @@ settings_errors( 'mk_hero' );
 					<input id="mk-hero-duration" type="number" min="3" max="20" name="hero_slide_duration" value="<?php echo esc_attr( (string) $duration ); ?>" />
 					<span><?php esc_html_e( 'seconds', 'maapkathi' ); ?></span>
 					<p class="description"><?php esc_html_e( 'How long each slide stays on screen before advancing (3–20, default 6). With only one slide there is no rotation at all.', 'maapkathi' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><?php esc_html_e( 'Text position', 'maapkathi' ); ?></th>
+				<td>
+					<?php
+					$mk_position_labels = array(
+						'top-left'      => __( 'Top left', 'maapkathi' ),
+						'top-center'    => __( 'Top centre', 'maapkathi' ),
+						'top-right'     => __( 'Top right', 'maapkathi' ),
+						'middle-left'   => __( 'Middle left', 'maapkathi' ),
+						'center'        => __( 'Centre (default)', 'maapkathi' ),
+						'middle-right'  => __( 'Middle right', 'maapkathi' ),
+						'bottom-left'   => __( 'Bottom left', 'maapkathi' ),
+						'bottom-center' => __( 'Bottom centre', 'maapkathi' ),
+						'bottom-right'  => __( 'Bottom right', 'maapkathi' ),
+					);
+					?>
+					<fieldset class="mk-position-grid">
+						<legend class="screen-reader-text"><?php esc_html_e( 'Text position', 'maapkathi' ); ?></legend>
+						<?php foreach ( $mk_position_labels as $mk_position => $mk_position_label ) : ?>
+							<label class="mk-position-grid__cell" title="<?php echo esc_attr( $mk_position_label ); ?>">
+								<input type="radio" name="hero_text_position" value="<?php echo esc_attr( $mk_position ); ?>" <?php checked( $text_position, $mk_position ); ?> />
+								<span class="mk-position-grid__dot" aria-hidden="true"></span>
+								<span class="screen-reader-text"><?php echo esc_html( $mk_position_label ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</fieldset>
+					<p class="description"><?php esc_html_e( 'Where the eyebrow, headline, text and button sit over the hero picture, in both site styles. Move them to a corner or the bottom when they cover the part of the photo you want seen. On phones the text keeps the same corner.', 'maapkathi' ); ?></p>
 				</td>
 			</tr>
 		</table>

@@ -28,8 +28,11 @@ $mk_slides = array_values(
 
 $mk_slide_seconds = (int) mk_setting( 'hero_slide_duration', defined( 'MK_HERO_SLIDE_SECONDS' ) ? MK_HERO_SLIDE_SECONDS : 6 );
 $mk_resolver      = class_exists( VideoResolver::class ) ? new VideoResolver() : null;
+// Where the text sits over the picture (Hero screen); the centre unless set.
+$mk_text_pos = (string) mk_setting( 'hero_text_position', 'center' );
+$mk_text_pos = in_array( $mk_text_pos, array( 'top-left', 'top-center', 'top-right', 'middle-left', 'center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right' ), true ) ? $mk_text_pos : 'center';
 ?>
-<section class="mk-hero"
+<section class="mk-hero mk-hero--text-<?php echo esc_attr( $mk_text_pos ); ?>"
 	data-hero
 	data-slide-seconds="<?php echo esc_attr( (string) $mk_slide_seconds ); ?>"
 	data-single="<?php echo esc_attr( count( $mk_slides ) < 2 ? '1' : '0' ); ?>">
