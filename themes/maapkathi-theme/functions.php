@@ -395,13 +395,14 @@ function mk_theme_image_attrs( string $url, string $sizes ): array {
 	// half-processed upload can have metadata without them.
 	$meta = wp_get_attachment_metadata( $id );
 	if ( is_array( $meta ) ) {
-		$dims          = wp_parse_args(
+		$dims = wp_parse_args(
 			$meta,
 			array(
 				'width'  => 0,
 				'height' => 0,
 			)
 		);
+
 		$out['width']  = (int) $dims['width'];
 		$out['height'] = (int) $dims['height'];
 	}
