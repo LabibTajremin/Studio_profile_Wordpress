@@ -909,45 +909,8 @@ function mk_theme_delay_third_party( string $tag, string $handle, string $src ):
 add_filter( 'script_loader_tag', 'mk_theme_delay_third_party', 20, 3 );
 
 add_action(
-	'wp_footer',
+	'wp_enqueue_scripts',
 	static function (): void {
-		if ( is_admin() ) {
-			return;
-		}
-		?>
-<script>
-( function () {
-	var started = false;
-	var events = [ 'scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove' ];
-	function start() {
-		if ( started ) {
-			return;
-		}
-		started = true;
-		events.forEach( function ( name ) {
-			window.removeEventListener( name, start, true );
-		} );
-		Array.prototype.forEach.call( document.querySelectorAll( 'script[type="text/mk-delayed"][data-mk-src]' ), function ( old ) {
-			var script = document.createElement( 'script' );
-			Array.prototype.forEach.call( old.attributes, function ( attr ) {
-				if ( 'type' !== attr.name && 'data-mk-src' !== attr.name ) {
-					script.setAttribute( attr.name, attr.value );
-				}
-			} );
-			script.async = true;
-			script.src = old.getAttribute( 'data-mk-src' );
-			old.parentNode.replaceChild( script, old );
-		} );
+		wp_enqueue_script( 'maapkathi-delayed-scripts', mk_asset_url( '/assets/js/delayed-scripts.js' ), array(), mk_asset_version( '/assets/js/delayed-scripts.js' ), true );
 	}
-	events.forEach( function ( name ) {
-		window.addEventListener( name, start, { capture: true, passive: true } );
-	} );
-	window.addEventListener( 'load', function () {
-		window.setTimeout( start, 6000 );
-	} );
-}() );
-</script>
-		<?php
-	},
-	99
 );
