@@ -739,3 +739,12 @@ of the screen. All Maapkathi post types now use the classic edit screen
 also has a "Featured on homepage" star column (`Admin\FeaturedColumn`):
 one click turns it on/off (nonce-checked `admin-post` action). Verified
 in Docker with Playwright.
+
+### Featured work row moves by itself
+
+The fitted row (≤6 projects, ≥992px) now also slides one project to the
+left every 3.6s, looping (copies of the tiles follow the real ones; at
+the first copy the row jumps back to the start without animating).
+Pauses on hover/focus and in a hidden tab; never with reduced motion.
+Phones/tablets keep the swipeable rail with its glide. Verified in
+Docker (3 projects: steps, wraps back to 0 after the third).

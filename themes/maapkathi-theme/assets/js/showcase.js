@@ -269,8 +269,119 @@
 		}
 	}
 
+	/*
+	 * Six projects or fewer on a computer screen fill one row, one column
+	 * each (sections.css). That row also moves by itself, like the reels:
+	 * every few seconds it slides one project to the left and the one that
+	 * left comes back in on the right, round and round. Copies of the
+	 * projects follow the real ones so the row never shows a gap; when the
+	 * first copy reaches the front, the row jumps back to the start
+	 * without animating, which looks the same. It pauses while the mouse
+	 * or keyboard focus is on it and while the tab is hidden, and never
+	 * moves with reduced motion. Phones and tablets keep the swipeable rail.
+	 */
+	var LOOP_MS = 3600;
+
+	function loop( rail ) {
+		var track = rail.querySelector( '.mk-showcase--fit' );
+		if ( ! track || reduceMotion() || ! window.matchMedia ) {
+			return;
+		}
+		var originals = Array.prototype.slice.call( track.children );
+		var count = originals.length;
+		if ( count < 2 ) {
+			return;
+		}
+
+		originals.forEach( function ( item ) {
+			var copy = item.cloneNode( true );
+			copy.classList.add( 'is-clone' );
+			copy.setAttribute( 'aria-hidden', 'true' );
+			Array.prototype.forEach.call( copy.querySelectorAll( 'a, button' ), function ( el ) {
+				el.setAttribute( 'tabindex', '-1' );
+			} );
+			track.appendChild( copy );
+		} );
+
+		var wide = window.matchMedia( '(min-width: 992px)' );
+		var index = 0;
+		var timer = null;
+		var paused = false;
+
+		function distance() {
+			var item = originals[ 0 ];
+			var styles = window.getComputedStyle( track );
+			var gap = parseFloat( styles.columnGap || styles.gap || '0' ) || 0;
+			return item.getBoundingClientRect().width + gap;
+		}
+
+		function place( animate ) {
+			track.classList.toggle( 'is-jumping', ! animate );
+			track.style.transform = 'translate3d(' + ( -index * distance() ).toFixed( 2 ) + 'px,0,0)';
+		}
+
+		function advance() {
+			if ( paused || document.hidden ) {
+				return;
+			}
+			index += 1;
+			place( true );
+		}
+
+		track.addEventListener( 'transitionend', function ( event ) {
+			if ( event.target !== track || index < count ) {
+				return;
+			}
+			index = 0;
+			place( false );
+			// Commit the jump before the next move animates again.
+			void track.offsetWidth;
+			track.classList.remove( 'is-jumping' );
+		} );
+
+		function start() {
+			window.clearInterval( timer );
+			if ( wide.matches ) {
+				rail.classList.add( 'is-looping' );
+				place( false );
+				void track.offsetWidth;
+				track.classList.remove( 'is-jumping' );
+				timer = window.setInterval( advance, LOOP_MS );
+			} else {
+				rail.classList.remove( 'is-looping' );
+				index = 0;
+				track.style.transform = '';
+			}
+		}
+
+		rail.addEventListener( 'mouseenter', function () {
+			paused = true;
+		} );
+		rail.addEventListener( 'mouseleave', function () {
+			paused = false;
+		} );
+		rail.addEventListener( 'focusin', function () {
+			paused = true;
+		} );
+		rail.addEventListener( 'focusout', function () {
+			paused = false;
+		} );
+		window.addEventListener( 'resize', function () {
+			if ( rail.classList.contains( 'is-looping' ) ) {
+				place( false );
+			}
+		} );
+		if ( wide.addEventListener ) {
+			wide.addEventListener( 'change', start );
+		}
+		start();
+	}
+
 	function init() {
-		Array.prototype.forEach.call( document.querySelectorAll( '[data-mk-showcase]' ), setup );
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-mk-showcase]' ), function ( rail ) {
+			setup( rail );
+			loop( rail );
+		} );
 	}
 
 	if ( 'loading' === document.readyState ) {
