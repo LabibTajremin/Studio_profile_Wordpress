@@ -133,11 +133,12 @@ $mk_logo_mode     = mk_header_logo_mode();
 	</div>
 	<ul>
 		<li style="--mk-stagger-index: 0">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo is_front_page() ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Home', 'maapkathi' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo is_front_page() ? ' aria-current="page"' : ''; ?>><?php echo mk_theme_nav_icon( 'home', '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span><?php esc_html_e( 'Home', 'maapkathi' ); ?></span></a>
 		</li>
 		<?php foreach ( mk_nav_items() as $mk_i => $mk_item ) : ?>
 			<li style="--mk-stagger-index: <?php echo esc_attr( (string) ( $mk_i + 1 ) ); ?>">
-				<a href="<?php echo esc_url( $mk_item['href'] ); ?>"><?php echo esc_html( $mk_item['label'] ); ?></a>
+				<?php $mk_item_here = untrailingslashit( (string) wp_parse_url( $mk_item['href'], PHP_URL_PATH ) ) === untrailingslashit( (string) wp_parse_url( add_query_arg( array() ), PHP_URL_PATH ) ); ?>
+				<a href="<?php echo esc_url( $mk_item['href'] ); ?>"<?php echo $mk_item_here ? ' aria-current="page"' : ''; ?>><?php echo mk_theme_nav_icon( $mk_item['label'], $mk_item['href'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG. ?><span><?php echo esc_html( $mk_item['label'] ); ?></span></a>
 			</li>
 		<?php endforeach; ?>
 	</ul>

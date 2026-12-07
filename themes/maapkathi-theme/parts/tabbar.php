@@ -17,39 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'mk_tabbar_icon' ) ) {
-	/**
-	 * A small line icon for a menu page, picked from its label or address.
-	 *
-	 * @param string $label Page label.
-	 * @param string $href  Page address.
-	 * @return string SVG markup (fixed, safe).
-	 */
-	function mk_tabbar_icon( string $label, string $href ): string {
-		$text = strtolower( $label . ' ' . $href );
-
-		// Each entry: words that pick it (a regular expression), then the icon.
-		$paths = array(
-			array( 'work|project|portfolio|gallery|কাজ|প্রজেক্ট', '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' ),
-			array( 'service|সেবা|সার্ভিস', '<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 15.3 7.1 18.2l1.3-5.6L4 8.8l5.8-.5z"/>' ),
-			array( 'contact|যোগাযোগ|কন্টাক্ট', '<path d="M4 5.5h16v10H9l-5 4z"/>' ),
-			array( 'team|people|টিম', '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 14.6c2 .2 3.5 1.6 4 4"/>' ),
-			array( 'about|story|আমাদের|সম্পর্কে', '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>' ),
-			array( 'blog|news|journal|article|ব্লগ', '<path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>' ),
-			array( 'shop|store|product|দোকান', '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' ),
-		);
-		$path = '<circle cx="12" cy="12" r="3.5"/>';
-		foreach ( $paths as $entry ) {
-			if ( preg_match( '/' . $entry[0] . '/u', $text ) ) {
-				$path = $entry[1];
-				break;
-			}
-		}
-
-		return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $path . '</svg>';
-	}
-}
-
 $mk_tab_items = mk_nav_items();
 if ( ! $mk_tab_items ) {
 	return;
@@ -77,7 +44,7 @@ $mk_tab_link = static function ( array $item ) use ( $mk_tab_here ): void {
 		'<a class="mk-tabbar__item" href="%1$s"%2$s>%3$s<span class="mk-tabbar__label">%4$s</span></a>',
 		esc_url( $item['href'] ),
 		$current ? ' aria-current="page"' : '',
-		mk_tabbar_icon( $item['label'], $item['href'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG from mk_tabbar_icon().
+		mk_theme_nav_icon( $item['label'], $item['href'] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG from mk_theme_nav_icon().
 		esc_html( $item['label'] )
 	);
 };

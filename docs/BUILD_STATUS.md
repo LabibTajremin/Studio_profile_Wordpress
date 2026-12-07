@@ -722,7 +722,7 @@ Icons are picked from each page's label/address. Verified at 390px and
   of equal columns filling the section (3 featured = 3 columns … 6 = 6),
   no scroll, no empty space after the last tile, no arrows. More than
   six, or phones/tablets: the scrolling rail as before.
-- Phone menu is a panel sliding in from the right (iOS-style easing) over
+- Phone menu (header hamburger or bottom bar "Menu") is a side menu with an icon per page, sliding in from the right (iOS-style easing) over
   a dimmed page; closes from its Close button, the bottom bar's
   Menu→Close button, a tap on the dimmed page, Escape, or a swipe right.
   `body.mk-menu-open` no longer sets `touch-action: none`.
