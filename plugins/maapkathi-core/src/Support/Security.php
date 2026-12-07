@@ -180,17 +180,38 @@ final class Security {
 		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 		header( 'Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()' );
 
-		// CSP frame-src is limited to the video-embed allowlist so that even
-		// a validation bypass cannot frame an arbitrary origin (§13).
+		// CSP frame-src is limited to the embed allowlist so that even a
+		// validation bypass cannot frame an arbitrary origin (§13). It must
+		// list every player the site embeds: before the reel platforms and
+		// the map were added here, Facebook, Instagram and TikTok reels and
+		// the Google map were refused by the browser.
 		if ( ! is_admin() ) {
 			header(
-				"Content-Security-Policy: frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; "
+				'Content-Security-Policy: frame-src ' . implode( ' ', self::FRAME_SOURCES ) . '; '
 				. "frame-ancestors 'self'; "
 				. "object-src 'none'; "
 				. "base-uri 'self'"
 			);
 		}
 	}
+
+	/**
+	 * Origins the front end may frame: the hero/reel video players and the
+	 * contact map.
+	 *
+	 * @var string[]
+	 */
+	public const FRAME_SOURCES = array(
+		"'self'",
+		'https://www.youtube-nocookie.com',
+		'https://www.youtube.com',
+		'https://player.vimeo.com',
+		'https://www.facebook.com',
+		'https://www.instagram.com',
+		'https://www.tiktok.com',
+		'https://maps.google.com',
+		'https://www.google.com',
+	);
 
 	/**
 	 * Prints a noindex/nofollow robots meta tag on wp-admin pages.

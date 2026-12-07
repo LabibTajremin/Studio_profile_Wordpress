@@ -12,6 +12,7 @@ namespace Maapkathi\Core;
 use Maapkathi\Core\Config\Config;
 use Maapkathi\Core\PostTypes\PostTypes;
 use Maapkathi\Core\PostTypes\Taxonomies;
+use Maapkathi\Core\Support\CachePurge;
 use Maapkathi\Core\Support\Database;
 use Maapkathi\Core\Support\Security;
 use Maapkathi\Core\Roles\Roles;
@@ -104,6 +105,7 @@ final class Plugin {
 		( new PlaceholderController() )->register_hooks();
 		( new MetaBoxes() )->register_hooks();
 		( new ReelLinks() )->register_hooks();
+		( new CachePurge() )->register_hooks();
 		( new Seo() )->register_hooks();
 		( new Security() )->register_hooks();
 		( new Mailer() )->register_hooks();
