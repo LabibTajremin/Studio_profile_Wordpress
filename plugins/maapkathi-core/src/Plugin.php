@@ -21,6 +21,7 @@ use Maapkathi\Core\Admin\Menu;
 use Maapkathi\Core\Inquiries\Inquiries;
 use Maapkathi\Core\Rest\UploadController;
 use Maapkathi\Core\Admin\Screens\HomepageScreen;
+use Maapkathi\Core\Support\ImageSizes;
 use Maapkathi\Core\Support\Migrations;
 use Maapkathi\Core\Footer\Subscribers;
 use Maapkathi\Core\Gallery\GalleryController;
@@ -107,6 +108,7 @@ final class Plugin {
 		( new MetaBoxes() )->register_hooks();
 		( new ReelLinks() )->register_hooks();
 		( new CachePurge() )->register_hooks();
+		( new ImageSizes() )->register_hooks();
 		// After post types are registered (init, 10), on any request, so the
 		// demo reels exist the moment the updated plugin first runs.
 		add_action( 'init', array( Migrations::class, 'maybe_add_demo_reel' ), 99 );

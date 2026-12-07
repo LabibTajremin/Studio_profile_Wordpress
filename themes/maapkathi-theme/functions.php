@@ -881,3 +881,73 @@ add_filter(
 		return $classes;
 	}
 );
+
+/**
+ * Third-party scripts that wait until the visitor does something.
+ *
+ * Google's tag (Site Kit, about 550KB of JavaScript) and Hostinger's Reach
+ * widget used to run while the homepage was still loading, and on a phone
+ * they were most of the time the page could not respond to a tap, the
+ * main reason its speed score was near zero. They now start at the
+ * visitor's first scroll, tap, click or key press, or after a few seconds
+ * at the latest, so analytics still records every visit. The site's own
+ * scripts are not affected.
+ *
+ * @param string $tag    The <script> tag.
+ * @param string $handle Script handle.
+ * @param string $src    Script URL.
+ * @return string
+ */
+function mk_theme_delay_third_party( string $tag, string $handle, string $src ): string {
+	unset( $handle );
+	if ( is_admin() || ! preg_match( '#^https?://(www\.googletagmanager\.com/gtag/js|cdn-reach\.hostinger\.com/)#i', $src ) ) {
+		return $tag;
+	}
+
+	return (string) preg_replace( '#<script\b([^>]*?)\ssrc=#i', '<script type="text/mk-delayed"$1 data-mk-src=', $tag, 1 );
+}
+add_filter( 'script_loader_tag', 'mk_theme_delay_third_party', 20, 3 );
+
+add_action(
+	'wp_footer',
+	static function (): void {
+		if ( is_admin() ) {
+			return;
+		}
+		?>
+<script>
+( function () {
+	var started = false;
+	var events = [ 'scroll', 'pointerdown', 'keydown', 'touchstart', 'mousemove' ];
+	function start() {
+		if ( started ) {
+			return;
+		}
+		started = true;
+		events.forEach( function ( name ) {
+			window.removeEventListener( name, start, true );
+		} );
+		Array.prototype.forEach.call( document.querySelectorAll( 'script[type="text/mk-delayed"][data-mk-src]' ), function ( old ) {
+			var script = document.createElement( 'script' );
+			Array.prototype.forEach.call( old.attributes, function ( attr ) {
+				if ( 'type' !== attr.name && 'data-mk-src' !== attr.name ) {
+					script.setAttribute( attr.name, attr.value );
+				}
+			} );
+			script.async = true;
+			script.src = old.getAttribute( 'data-mk-src' );
+			old.parentNode.replaceChild( script, old );
+		} );
+	}
+	events.forEach( function ( name ) {
+		window.addEventListener( name, start, { capture: true, passive: true } );
+	} );
+	window.addEventListener( 'load', function () {
+		window.setTimeout( start, 6000 );
+	} );
+}() );
+</script>
+		<?php
+	},
+	99
+);

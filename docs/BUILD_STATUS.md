@@ -673,3 +673,35 @@ uploaded zip shows as newer than the installed copy.
 - Verified in Docker with Playwright: 7 tiles, glide advances, drag scrolls
   without following the link, glide stops after drag, no horizontal scroll at
   390px, reduced motion keeps it still, no JS errors.
+
+## 1.2.1: reels play ahead, testimonials carousel, mobile speed
+
+Verified in the Docker stack (Playwright + Lighthouse), both Classic and Premium:
+
+- **Reels**: the next reel's player starts ~3.5s before the carousel
+  moves, hidden behind its thumbnail, so it is already playing when it
+  reaches the middle. Touch no longer leaves the carousel "hovered" (it
+  used to stop after a tap on a phone). Thumbnail is a field in the
+  reel's own box (`mk_reel_cover`); the sidebar "Featured image" box is
+  gone and migration 1.2.1 copies it across. A cover that resolves to a
+  non-image address (seen live on one site) falls back to the uploaded
+  file, then to the branded cover; a broken image is replaced in JS.
+- **Facebook share links** (`/share/v/…`, `fb.watch`) cannot play in
+  Facebook's embed ("Video unavailable"). Save tries to follow the
+  redirect (Facebook usually refuses server requests: HTTP 400), else the
+  editor shows a warning asking for the facebook.com/reel/ID address.
+- **Layout**: a Reels row stored below the CTA moves after Featured work
+  (1.2.1); `SectionLayout::get()` now inserts any missing type after its
+  default predecessor instead of at the end.
+- **Partners** scroll (marquee) by default and once on update.
+- **Testimonials**: name, stars, quote; an auto-scrolling carousel
+  (`testimonials.js`) with the middle card lifted. **FAQ**: one open at a time
+  (`<details name>` + JS fallback).
+- **Mobile speed** (live maapkathi.com scored 1; the same code locally
+  scores 99): the live hero was a 1.17MB PNG attachment with *no* resized
+  copies, so phones got the original. `Support\ImageSizes` makes the
+  missing copies in the admin (one image per page load) and saves PNG
+  copies as WebP where supported. Google's tag (Site Kit, ~550KB) and
+  Hostinger Reach are delayed until first interaction or 6s after load.
+  Logo images are `fetchpriority="low"`. Not re-measured on the live
+  host: Hostinger returns 403 to Lighthouse from here.
