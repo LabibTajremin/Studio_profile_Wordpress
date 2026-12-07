@@ -37,11 +37,13 @@
   you. A stylesheet link is accepted too, but only from Google Fonts, Bunny
   Fonts, Adobe Typekit, jsDelivr, rsms.me or your own site — anything else
   is dropped when you save, because a stylesheet can restyle the whole page.
-- Reordering the homepage: Appearance → "Homepage sections". Each section
-  has a number and an on/off switch side by side. Lower numbers come first,
-  so to move a section up give it a smaller number than the one above it.
-  The hero is always first. Adding, duplicating or deleting sections is
-  still on the Section Builder screen; both screens edit the same layout.
+- Everything about the homepage: **Maapkathi → Homepage**. One row per
+  section: its position number (or drag the handle), its on/off switch,
+  "Edit text" for the small label, heading, line under it and any extra
+  wording, and a link to the items it shows (e.g. "Edit Reels items (3)").
+  Add, duplicate or delete sections there too. One Save stores it all. The
+  hero is always first. Headings of the inner pages are on **Page
+  headings**; colours, fonts and motion on **Appearance**.
 - Building pages with Elementor: the theme's sections appear in Elementor's
   widget panel under "Maapkathi Sections", so you can drag them onto a
   page, reorder them, drop in two copies, or resize them in a column. Their

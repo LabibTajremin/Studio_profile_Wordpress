@@ -64,9 +64,10 @@ $mk_resolver      = class_exists( VideoResolver::class ) ? new VideoResolver() :
 					<?php $mk_src = $mk_slide['image_url'] ?? ''; ?>
 					<img class="mk-hero__media"
 						width="2400" height="1350"
-						src="<?php echo esc_url( $mk_src ? $mk_src : mk_placeholder_url( $mk_alt, 2400, 1350 ) ); ?>"
+						src="<?php echo esc_url( $mk_src ? $mk_src : mk_placeholder_url( $mk_alt, 2400, 1350 ) ); ?>"<?php mk_theme_the_srcset( (string) $mk_src, '100vw' ); ?>
 						alt="<?php echo esc_attr( $mk_alt ); ?>"
 						loading="<?php echo esc_attr( $mk_eager ); ?>"
+						decoding="<?php echo esc_attr( $mk_first ? 'sync' : 'async' ); ?>"
 						fetchpriority="<?php echo esc_attr( $mk_priority ); ?>" />
 
 				<?php elseif ( 'gif' === $mk_kind ) : ?>
@@ -82,8 +83,8 @@ $mk_resolver      = class_exists( VideoResolver::class ) ? new VideoResolver() :
 							?>
 							data-reduced-src="<?php echo esc_url( $mk_frame ); ?>"<?php endif; ?>
 						alt="<?php echo esc_attr( $mk_alt ); ?>"
-						loading="eager"
-						fetchpriority="high" />
+						loading="<?php echo esc_attr( $mk_eager ); ?>"
+						fetchpriority="<?php echo esc_attr( $mk_priority ); ?>" />
 
 				<?php else : ?>
 					<?php
@@ -101,34 +102,54 @@ $mk_resolver      = class_exists( VideoResolver::class ) ? new VideoResolver() :
 
 					// Poster is mandatory: a browser-refused autoplay must
 					// degrade to a still frame, never a black box (§6.2).
-					$mk_poster = $mk_video && $mk_video->poster
-						? $mk_video->poster
-						: ( $mk_slide['video_poster'] ?? mk_placeholder_url( $mk_alt, 2400, 1350 ) );
+					// Only a real image counts (a video link pasted as the
+					// poster used to be printed as an <img src>).
+					$mk_poster = mk_theme_video_poster(
+						array_merge(
+							$mk_slide,
+							array( 'video_poster' => $mk_video && $mk_video->poster ? $mk_video->poster : ( $mk_slide['video_poster'] ?? '' ) )
+						)
+					);
+					if ( '' === $mk_poster ) {
+						$mk_poster = mk_placeholder_url( $mk_alt, 2400, 1350 );
+					}
 					?>
 
 					<?php if ( $mk_video && 'file' === $mk_video->kind ) : ?>
 						<video class="mk-hero__media"
-							autoplay muted loop playsinline preload="metadata"
+							autoplay muted loop playsinline preload="<?php echo esc_attr( $mk_first ? 'metadata' : 'none' ); ?>"
 							poster="<?php echo esc_url( $mk_poster ); ?>">
 							<source src="<?php echo esc_url( $mk_video->src ); ?>" />
 						</video>
-						<img class="mk-hero__media mk-hero__media--reduced" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>" alt="<?php echo esc_attr( $mk_alt ); ?>" />
+						<img class="mk-hero__media mk-hero__media--reduced" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>"<?php mk_theme_the_srcset( $mk_poster, '100vw' ); ?> alt="<?php echo esc_attr( $mk_alt ); ?>" loading="lazy" decoding="async" />
 
 					<?php elseif ( $mk_video ) : ?>
-						<div class="mk-hero__embed" style="background-image:url('<?php echo esc_url( $mk_poster ); ?>')">
+						<?php
+						/*
+						 * The player is NOT loaded with the page. A YouTube or
+						 * Vimeo player is ~1MB of script and several MB of
+						 * video, and loading it up front was the single biggest
+						 * cost on the homepage. The poster paints immediately;
+						 * motion-engine.js moves data-src into src once the
+						 * page has settled (or the visitor interacts), and for
+						 * later slides only when that slide comes up.
+						 */
+						?>
+						<div class="mk-hero__embed">
+							<img class="mk-hero__media mk-hero__poster" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>"<?php mk_theme_the_srcset( $mk_poster, '100vw' ); ?> alt="<?php echo esc_attr( $mk_alt ); ?>" loading="<?php echo esc_attr( $mk_eager ); ?>" fetchpriority="<?php echo esc_attr( $mk_priority ); ?>" />
 							<iframe
-								src="<?php echo esc_url( $mk_video->src ); ?>"
+								data-src="<?php echo esc_url( $mk_video->src ); ?>"
 								title="<?php echo esc_attr( $mk_alt ? $mk_alt : __( 'Hero video', 'maapkathi' ) ); ?>"
 								allow="autoplay; encrypted-media; picture-in-picture"
 								referrerpolicy="strict-origin-when-cross-origin"
-								loading="<?php echo esc_attr( $mk_first ? 'eager' : 'lazy' ); ?>"
+								tabindex="-1"
 								frameborder="0"
 								allowfullscreen></iframe>
 						</div>
-						<img class="mk-hero__media mk-hero__media--reduced" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>" alt="<?php echo esc_attr( $mk_alt ); ?>" />
+						<img class="mk-hero__media mk-hero__media--reduced" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>"<?php mk_theme_the_srcset( $mk_poster, '100vw' ); ?> alt="<?php echo esc_attr( $mk_alt ); ?>" loading="lazy" decoding="async" />
 
 					<?php else : ?>
-						<img class="mk-hero__media" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>" alt="<?php echo esc_attr( $mk_alt ); ?>" loading="<?php echo esc_attr( $mk_eager ); ?>" />
+						<img class="mk-hero__media" width="2400" height="1350" src="<?php echo esc_url( $mk_poster ); ?>"<?php mk_theme_the_srcset( $mk_poster, '100vw' ); ?> alt="<?php echo esc_attr( $mk_alt ); ?>" loading="<?php echo esc_attr( $mk_eager ); ?>" fetchpriority="<?php echo esc_attr( $mk_priority ); ?>" />
 					<?php endif; ?>
 				<?php endif; ?>
 				</div>

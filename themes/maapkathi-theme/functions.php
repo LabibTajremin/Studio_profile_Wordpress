@@ -23,7 +23,7 @@ use Maapkathi\Core\Support\Branding;
  * empty version makes WordPress drop the ?ver= cache-buster completely.
  */
 if ( ! defined( 'MK_THEME_VERSION' ) ) {
-	define( 'MK_THEME_VERSION', '0.1.0' );
+	define( 'MK_THEME_VERSION', '1.2.0' );
 }
 
 require get_template_directory() . '/inc/asset-cache.php';
@@ -146,7 +146,7 @@ add_action(
 		// Dashicons power the optional service icons, and are a separate
 		// ~45KB render-blocking request — only load them on the two
 		// templates that can actually render one.
-		if ( is_front_page() || is_page_template( 'page-services.php' ) || is_singular( 'mk_service' ) ) {
+		if ( ( is_front_page() || is_page_template( 'page-services.php' ) || is_singular( 'mk_service' ) ) && mk_theme_uses_dashicons() ) {
 			wp_enqueue_style( 'dashicons' );
 		}
 
@@ -234,7 +234,18 @@ add_action(
 
 		$lcp = mk_theme_hero_lcp_image();
 		if ( $lcp ) {
-			printf( "<link rel='preload' as='image' href='%s' fetchpriority='high' />\n", esc_url( $lcp ) );
+			// Same srcset the <img> carries, so a phone preloads the small
+			// file it will actually use instead of the full-size original.
+			$img = mk_theme_image_attrs( $lcp, '100vw' );
+			if ( '' !== $img['srcset'] ) {
+				printf(
+					"<link rel='preload' as='image' href='%s' imagesrcset='%s' imagesizes='100vw' fetchpriority='high' />\n",
+					esc_url( $lcp ),
+					esc_attr( $img['srcset'] )
+				);
+			} else {
+				printf( "<link rel='preload' as='image' href='%s' fetchpriority='high' />\n", esc_url( $lcp ) );
+			}
 		}
 	},
 	0
@@ -277,8 +288,234 @@ function mk_theme_hero_lcp_image(): string {
 		return (string) ( $first['gif_url'] ?? '' );
 	}
 
-	return (string) ( $first['video_poster'] ?? '' );
+	return mk_theme_video_poster( $first );
 }
+
+/**
+ * The still image shown for a video slide until (or instead of) the video.
+ *
+ * The poster field is free text, and a video link pasted into it used to
+ * be printed as an <img src> and a CSS background — which downloads a
+ * YouTube web page as an "image", shows nothing, and costs a request. Only
+ * an actual image is used; failing that, YouTube's own cover for the
+ * video; failing that, '' (the caller supplies its placeholder).
+ *
+ * @param array<string,mixed> $slide Hero slide.
+ * @return string
+ */
+function mk_theme_video_poster( array $slide ): string {
+	$poster = trim( (string) ( $slide['video_poster'] ?? '' ) );
+	if ( '' !== $poster && mk_theme_is_image_url( $poster ) ) {
+		return $poster;
+	}
+
+	if ( class_exists( \Maapkathi\Core\Video\ReelEmbed::class ) ) {
+		foreach ( array( $poster, (string) ( $slide['video_url'] ?? '' ) ) as $link ) {
+			$parsed = '' !== $link ? \Maapkathi\Core\Video\ReelEmbed::parse( $link ) : null;
+			if ( $parsed && '' !== $parsed['thumb'] ) {
+				return $parsed['thumb'];
+			}
+		}
+	}
+
+	return '';
+}
+
+/**
+ * Whether a URL points at an image file (by extension) or a media-library
+ * attachment.
+ *
+ * @param string $url URL.
+ * @return bool
+ */
+function mk_theme_is_image_url( string $url ): bool {
+	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+	if ( preg_match( '/\.(jpe?g|png|gif|webp|avif|svg)$/i', $path ) ) {
+		return true;
+	}
+
+	return mk_theme_attachment_id( $url ) > 0;
+}
+
+/**
+ * Media-library attachment id for an uploaded file's URL, or 0.
+ *
+ * Settings store image URLs, not ids, so the responsive sizes WordPress
+ * already generated for an upload were never used: the homepage sent the
+ * full-size original (over 1MB for the hero) to every phone. Memoised per
+ * request; the lookup itself is one indexed meta query.
+ *
+ * @param string $url Attachment URL (full size or any generated size).
+ * @return int
+ */
+function mk_theme_attachment_id( string $url ): int {
+	static $cache = array();
+
+	if ( '' === $url ) {
+		return 0;
+	}
+	if ( ! isset( $cache[ $url ] ) ) {
+		$uploads = wp_get_upload_dir();
+		$id      = 0;
+		if ( str_starts_with( $url, (string) $uploads['baseurl'] ) ) {
+			$id = attachment_url_to_postid( $url );
+			if ( ! $id ) {
+				// A generated size (photo-1024x459.png) maps to its original.
+				$id = attachment_url_to_postid( (string) preg_replace( '/-\d+x\d+(?=\.[a-z]+$)/i', '', $url ) );
+			}
+		}
+		$cache[ $url ] = (int) $id;
+	}
+
+	return $cache[ $url ];
+}
+
+/**
+ * The srcset, sizes and intrinsic size for an image URL, when it is a media
+ * library upload; empty strings and zeros otherwise.
+ *
+ * @param string $url   Image URL.
+ * @param string $sizes The `sizes` attribute to pair with the srcset.
+ * @return array{srcset:string,sizes:string,width:int,height:int}
+ */
+function mk_theme_image_attrs( string $url, string $sizes ): array {
+	$out = array(
+		'srcset' => '',
+		'sizes'  => '',
+		'width'  => 0,
+		'height' => 0,
+	);
+
+	$id = mk_theme_attachment_id( $url );
+	if ( ! $id ) {
+		return $out;
+	}
+
+	// Defaults merged in: the stubs promise width/height, but an SVG or a
+	// half-processed upload can have metadata without them.
+	$meta = wp_get_attachment_metadata( $id );
+	if ( is_array( $meta ) ) {
+		$dims = wp_parse_args(
+			$meta,
+			array(
+				'width'  => 0,
+				'height' => 0,
+			)
+		);
+
+		$out['width']  = (int) $dims['width'];
+		$out['height'] = (int) $dims['height'];
+	}
+
+	$srcset = wp_get_attachment_image_srcset( $id, 'full' );
+	if ( is_string( $srcset ) && '' !== $srcset ) {
+		$out['srcset'] = $srcset;
+		$out['sizes']  = $sizes;
+	}
+
+	return $out;
+}
+
+/**
+ * Prints srcset/sizes attributes (with a leading space) for an image URL,
+ * or nothing when it is not a media-library upload.
+ *
+ * @param string $url   Image URL.
+ * @param string $sizes The `sizes` attribute.
+ * @return void
+ */
+function mk_theme_the_srcset( string $url, string $sizes ): void {
+	$img = mk_theme_image_attrs( $url, $sizes );
+	if ( '' === $img['srcset'] ) {
+		return;
+	}
+	printf( ' srcset="%s" sizes="%s"', esc_attr( $img['srcset'] ), esc_attr( $img['sizes'] ) );
+}
+
+/**
+ * Width/height and a srcset sized to how the logo actually renders.
+ *
+ * The header shows the logo 36px tall (base.css), but the uploaded file
+ * was sent at full size — a 225KB PNG that was the homepage's largest
+ * paint on phones. With a srcset whose `sizes` is the rendered width, the
+ * browser picks the smallest generated copy that is sharp at its pixel
+ * density.
+ *
+ * @param string $url Logo URL.
+ * @return void
+ */
+function mk_theme_the_logo_attrs( string $url ): void {
+	$img = mk_theme_image_attrs( $url, '' );
+	if ( $img['width'] < 1 || $img['height'] < 1 ) {
+		return;
+	}
+
+	$rendered = (int) ceil( 36 * $img['width'] / $img['height'] );
+	printf( ' width="%d" height="%d"', (int) $img['width'], (int) $img['height'] );
+	if ( '' !== $img['srcset'] ) {
+		printf( ' srcset="%s" sizes="%dpx"', esc_attr( $img['srcset'] ), (int) $rendered );
+	}
+}
+
+/**
+ * Whether any service or value still uses a legacy dashicon, the only
+ * thing on the front end that needs the ~36KB render-blocking dashicons
+ * stylesheet. Icons from the bundled library are inline SVG.
+ *
+ * @return bool
+ */
+function mk_theme_uses_dashicons(): bool {
+	$found = get_posts(
+		array(
+			'post_type'              => array( 'mk_service', 'mk_value' ),
+			'post_status'            => 'publish',
+			'posts_per_page'         => 1,
+			'fields'                 => 'ids',
+			'no_found_rows'          => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one LIMIT 1 lookup, only on the pages that can show icons.
+				array(
+					'key'     => 'mk_icon',
+					'value'   => '',
+					'compare' => '!=',
+				),
+			),
+		)
+	);
+
+	return (bool) apply_filters( 'mk_uses_dashicons', ! empty( $found ) );
+}
+
+/**
+ * Google Fonts stop blocking the first paint.
+ *
+ * The stylesheet is fetched at full priority but applied only once it has
+ * arrived (media="print" → "all"), so text paints straight away in the
+ * fallback face and swaps — the families are requested with
+ * display=swap anyway. A <noscript> copy keeps the fonts without JS.
+ */
+add_filter(
+	'style_loader_tag',
+	static function ( string $tag, string $handle ): string {
+		if ( ! in_array( $handle, array( 'maapkathi-google-fonts', 'maapkathi-logo-font' ), true ) || is_admin() ) {
+			return $tag;
+		}
+		if ( ! str_contains( $tag, "media='all'" ) && ! str_contains( $tag, 'media="all"' ) ) {
+			return $tag;
+		}
+
+		$async = str_replace(
+			array( "media='all'", 'media="all"' ),
+			array( "media='print' onload=\"this.media='all'\"", "media=\"print\" onload=\"this.media='all'\"" ),
+			$tag
+		);
+
+		return $async . '<noscript>' . trim( $tag ) . "</noscript>\n";
+	},
+	10,
+	2
+);
 
 /**
  * Google Fonts URL for the active pair only — never the whole registry.
@@ -559,7 +796,17 @@ function mk_theme_has_gallery_section(): bool {
 	}
 
 	return 'gallery' === mk_setting( 'projects_layout', 'showcase' )
-		&& (bool) mk_setting( 'section_projects_enabled', true );
+		&& mk_theme_section_type_enabled( 'projects' );
+}
+
+/**
+ * Whether any instance of a homepage section type is switched on.
+ *
+ * @param string $type Section type.
+ * @return bool
+ */
+function mk_theme_section_type_enabled( string $type ): bool {
+	return ! class_exists( \Maapkathi\Core\Sections\SectionLayout::class ) || \Maapkathi\Core\Sections\SectionLayout::is_type_enabled( $type );
 }
 
 /**
@@ -576,7 +823,7 @@ function mk_theme_has_showcase_rail(): bool {
 	}
 
 	return 'showcase' === mk_setting( 'projects_layout', 'showcase' )
-		&& (bool) mk_setting( 'section_projects_enabled', true );
+		&& mk_theme_section_type_enabled( 'projects' );
 }
 
 /**
@@ -609,7 +856,7 @@ function mk_theme_has_partner_marquee(): bool {
 		return false;
 	}
 
-	if ( ! mk_setting( 'section_partners_enabled', true ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
+	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
 		return false;
 	}
 

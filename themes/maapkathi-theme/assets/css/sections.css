@@ -120,6 +120,10 @@
 	display: block;
 }
 .mk-hero__embed { background-size: cover; background-position: center; }
+/* The player is loaded late (motion-engine.js); until it has, the poster
+   underneath shows instead of an empty or black frame. */
+.mk-hero__embed iframe { opacity: 0; transition: opacity 0.6s ease; }
+.mk-hero__embed iframe.is-loaded { opacity: 1; }
 
 /* Slide changes wash the hero through to light and back (motion-engine.js
    toggles .is-transitioning and swaps the slide at the peak), so the two
@@ -963,16 +967,40 @@
 }
 .mk-showcase .mk-showcase__item {
 	/* Basis, not width: flex-shrink is off, so each tile keeps its size and
-	   the row overflows into the scroll rather than squeezing. */
-	flex: 0 0 min(82%, 22rem);
+	   the row overflows into the scroll rather than squeezing. Large tiles:
+	   one and a bit on a phone, about two and a half on a desktop, so the
+	   next one always peeks in and invites a swipe. */
+	flex: 0 0 min(84%, 26rem);
 	scroll-snap-align: start;
 	border-radius: var(--radius);
 }
 @media (min-width: 600px) {
-	.mk-showcase .mk-showcase__item { flex-basis: min(48%, 24rem); }
+	.mk-showcase .mk-showcase__item { flex-basis: min(58%, 30rem); }
 }
 @media (min-width: 992px) {
-	.mk-showcase .mk-showcase__item { flex-basis: calc((100% - 2 * var(--mk-showcase-gap, 1rem)) / 3); }
+	.mk-showcase .mk-showcase__item { flex-basis: min(40%, 34rem); }
+}
+
+/* The rail runs past the container to the right edge of the screen (and
+   the left, once scrolled), while its first tile still lines up with the
+   heading: the padding puts the tiles back on the container's edge. */
+.mk-projects--showcase { overflow-x: clip; }
+.mk-projects--showcase .mk-showcase {
+	--mk-showcase-gap: clamp(1rem, 2vw, 1.75rem);
+	margin-inline: calc(50% - 50vw);
+	padding-inline: calc(50vw - 50%);
+	padding-bottom: 1.25rem;
+	/* Snapping waits for showcase.js: snap points line up with the
+	   scroll-padding, which has to equal the padding above, and a
+	   percentage there would be measured against the rail rather than the
+	   container. The script measures the padding and sets both. */
+	scroll-snap-type: none;
+}
+.mk-projects--showcase .mk-showcase.is-snapping { scroll-snap-type: x mandatory; }
+.mk-showcase.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.mk-showcase.is-dragging .mk-showcase__link { pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+	.mk-showcase { cursor: grab; }
 }
 
 /* The rail and its arrows share a positioning context. */
@@ -1023,9 +1051,22 @@
 	position: relative;
 	overflow: hidden;
 	isolation: isolate;
-	/* One shared ratio across every tile, so the wall stays a clean grid
-	   whatever shape the uploaded photographs happen to be. */
-	aspect-ratio: 3 / 2;
+	/* One shared ratio across every tile, so the rail stays even whatever
+	   shape the uploaded photographs happen to be. Tall, like a magazine
+	   spread, which is what makes the tiles read as large. */
+	aspect-ratio: 4 / 5;
+	/* Set per tile by showcase.js as the rail scrolls: 0 inside the
+	   container, rising to 1 as a tile leaves it. Shrinks and dims tiles
+	   at the edges so the eye stays on the ones in view. */
+	--mk-edge: 0;
+	--mk-shift: 0;
+	transform: scale(calc(1 - var(--mk-edge) * 0.07));
+	opacity: calc(1 - var(--mk-edge) * 0.45);
+	transform-origin: center;
+	will-change: transform, opacity;
+}
+@media (min-width: 992px) {
+	.mk-showcase__item { aspect-ratio: 5 / 6; }
 }
 .mk-showcase__link {
 	display: block;
@@ -1041,9 +1082,13 @@
 	height: 100%;
 	object-fit: cover;
 	display: block;
-	transform: scale(1.001);
+	/* Slightly oversized, and drifted against the scroll by showcase.js
+	   (--mk-shift, -1..1): the photograph moves a little slower than its
+	   frame, which is the parallax. */
+	transform: translateX(calc(var(--mk-shift, 0) * -6%)) scale(1.14);
 	transition: transform calc(var(--motion-duration) * 1.4) var(--motion-ease);
 }
+.mk-showcase.is-scrolling .mk-showcase__image { transition: none; }
 
 /* The veil is a separate element rather than a background on the link, so
    it can fade independently of the caption's slide and the two do not
@@ -1077,7 +1122,7 @@
 }
 .mk-showcase__title {
 	font-family: var(--font-headings);
-	font-size: clamp(1rem, 1.6vw, 1.25rem);
+	font-size: clamp(1.15rem, 2vw, 1.6rem);
 	text-wrap: balance;
 }
 .mk-showcase__meta {
@@ -1102,7 +1147,7 @@
 /* Only where hovering is real. On a touch screen :hover latches after a
    tap, which would leave one tile permanently washed. */
 @media (hover: hover) and (pointer: fine) {
-	.mk-showcase__item:hover .mk-showcase__image { transform: scale(1.06); }
+	.mk-showcase__item:hover .mk-showcase__image { transform: translateX(calc(var(--mk-shift, 0) * -6%)) scale(1.2); }
 	.mk-showcase__item:hover .mk-showcase__veil { opacity: 1; }
 	.mk-showcase__item:hover .mk-showcase__caption {
 		opacity: 1;
@@ -1136,8 +1181,9 @@
 /* Reduced motion keeps the reveal — it is information, not decoration —
    but removes the travel and the zoom. */
 @media (prefers-reduced-motion: reduce) {
-	.mk-showcase__image { transition: none; }
+	.mk-showcase__image { transition: none; transform: none; }
 	.mk-showcase__item:hover .mk-showcase__image { transform: none; }
+	.mk-showcase__item { transform: none; opacity: 1; }
 	.mk-showcase__caption { transform: none; }
 }
 
@@ -1204,6 +1250,11 @@
 	margin: 1.75rem auto 0;
 	opacity: 0.75;
 }
+
+/* The cover flow pushes the side reels past the screen edge on a phone;
+   clipped here so they never widen the page (GR-04). clip, not hidden,
+   so the section does not become a scroll container. */
+.mk-reels-section { overflow-x: clip; }
 
 .mk-reels {
 	--reel-w: clamp(210px, 21vw, 270px);

@@ -34,8 +34,16 @@ final class SiteTextScreen {
 
 		$notice = '';
 		if ( isset( $_POST['mk_site_text_nonce'] ) && check_admin_referer( 'mk_save_site_text', 'mk_site_text_nonce' ) ) {
-			$values = array();
+			// Only the fields this screen shows are written: the homepage
+			// sections' wording is on the Homepage screen and must survive a
+			// save here untouched.
+			$values = get_option( SiteText::OPTION, array() );
+			$values = is_array( $values ) ? $values : array();
+			$owned  = HomepageScreen::owned_text_keys();
 			foreach ( SiteText::keys() as $key ) {
+				if ( in_array( $key, $owned, true ) ) {
+					continue;
+				}
 				$values[ $key ] = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 			}
 			update_option( SiteText::OPTION, $values );

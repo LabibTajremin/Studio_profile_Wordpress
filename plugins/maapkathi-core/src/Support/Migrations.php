@@ -9,6 +9,8 @@ declare( strict_types = 1 );
 
 namespace Maapkathi\Core\Support;
 
+use Maapkathi\Core\Sections\SectionLayout;
+
 use Maapkathi\Core\Footer\FooterSettings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -64,6 +66,7 @@ final class Migrations {
 			'1.0.0' => array( self::class, 'migrate_1_0_0' ),
 			'1.1.0' => array( self::class, 'migrate_1_1_0' ),
 			'1.1.1' => array( self::class, 'migrate_1_1_1' ),
+			'1.2.0' => array( self::class, 'migrate_1_2_0' ),
 		);
 	}
 
@@ -178,6 +181,128 @@ final class Migrations {
 			$settings['section_partners_enabled'] = true;
 			update_option( 'mk_site_settings', $settings );
 		}
+	}
+
+	/**
+	 * One on/off switch per homepage section.
+	 *
+	 * Settings used to carry its own "section_*_enabled" switch for eleven
+	 * sections, on top of the layout's switch, and a section showed only
+	 * when both were on. Those switches are gone from the admin, so a
+	 * section someone turned off there is turned off in the layout instead
+	 * (and the old keys removed), so nothing that was hidden reappears.
+	 *
+	 * Featured work set to the Gallery layout moves to Showcase, which is
+	 * now the scrolling rail of large photos (it can be switched back in
+	 * Settings, and only this one update does it).
+	 *
+	 * Also queues demo reels for a site with none, so the new Reels
+	 * section is visible straight away (see maybe_add_demo_reel()).
+	 */
+	private static function migrate_1_2_0(): void {
+		$settings = get_option( 'mk_site_settings', false );
+
+		if ( is_array( $settings ) ) {
+			$off = array();
+			foreach ( $settings as $key => $value ) {
+				if ( preg_match( '/^section_([a-z]+)_enabled$/', (string) $key, $m ) ) {
+					if ( ! $value ) {
+						$off[] = $m[1];
+					}
+					unset( $settings[ $key ] );
+				}
+			}
+
+			if ( $off ) {
+				$layout = SectionLayout::get();
+				foreach ( $layout as $i => $row ) {
+					if ( in_array( $row['type'], $off, true ) ) {
+						$layout[ $i ]['enabled'] = false;
+					}
+				}
+				update_option( SectionLayout::OPTION, $layout );
+			}
+
+			if ( 'gallery' === ( $settings['projects_layout'] ?? '' ) ) {
+				$settings['projects_layout'] = 'showcase';
+			}
+
+			update_option( 'mk_site_settings', $settings );
+		}
+
+		if ( false === get_option( self::DEMO_REEL_OPTION, false ) ) {
+			update_option( self::DEMO_REEL_OPTION, 'pending', false );
+		}
+	}
+
+	public const DEMO_REEL_OPTION = 'mk_demo_reel';
+
+	/**
+	 * Adds the queued demo reels (public interior-design videos from
+	 * YouTube and Vimeo) on the first admin request after the update, when
+	 * the site has no reels at all.
+	 *
+	 * Runs once, on the first request of any kind after the update (so a
+	 * refresh after uploading the plugin is enough): the option then
+	 * records 'done', so deleting the demo reels does not bring them back.
+	 * Deferred from the migration itself only because migrations run
+	 * before post types are registered.
+	 *
+	 * @return void
+	 */
+	public static function maybe_add_demo_reel(): void {
+		if ( 'pending' !== get_option( self::DEMO_REEL_OPTION, '' ) || ! post_type_exists( 'mk_reel' ) ) {
+			return;
+		}
+		update_option( self::DEMO_REEL_OPTION, 'done', false );
+
+		$existing = get_posts(
+			array(
+				'post_type'      => 'mk_reel',
+				'post_status'    => 'any',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			)
+		);
+		if ( $existing ) {
+			return;
+		}
+
+		// Public interior-design videos whose owners allow embedding
+		// (checked with each platform's oEmbed). Placeholders only: the
+		// titles say so, and they are tagged as demo content.
+		$demos = array(
+			array( 'https://www.youtube.com/shorts/dxB4hTqS6oU', __( 'Full apartment design (demo)', 'maapkathi' ) ),
+			array( 'https://www.youtube.com/shorts/ouCl6xvDK0Q', __( 'Modern apartment tour (demo)', 'maapkathi' ) ),
+			array( 'https://vimeo.com/201918571', __( 'Mid-century project tour (demo)', 'maapkathi' ) ),
+		);
+
+		foreach ( $demos as $order => $demo ) {
+			$id = wp_insert_post(
+				array(
+					'post_type'   => 'mk_reel',
+					'post_status' => 'publish',
+					'post_title'  => $demo[1],
+					'menu_order'  => $order + 1,
+					'meta_input'  => array(
+						'mk_reel_url'      => $demo[0],
+						'mk_reel_category' => __( 'Interior', 'maapkathi' ),
+						'_mk_demo_content' => 1,
+					),
+				),
+				true
+			);
+
+			// The save hook ran with the link in place, which fetched the
+			// cover image from the platform when it was reachable.
+			if ( ! is_wp_error( $id ) ) {
+				do_action( 'mk_demo_reel_added', $id );
+			}
+		}
+
+		// Straight away, whoever's request this is — a cached homepage
+		// would otherwise go on showing no reels.
+		CachePurge::purge();
 	}
 
 	/**

@@ -38,7 +38,7 @@ That is deliberate: duplicating those fields into the widget would give
 two places to change one thing and no way to tell which one won. The
 widget panel links through to the right screen.
 
-Where a section type has more than one saved copy (Section Builder →
+Where a section type has more than one saved copy (Homepage →
 Duplicate), the widget offers a **Which copy** control so each copy keeps
 its own heading and anchor.
 

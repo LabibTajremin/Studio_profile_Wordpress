@@ -31,8 +31,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<form method="post">
 		<?php wp_nonce_field( 'mk_save_site_text', 'mk_site_text_nonce' ); ?>
 
-		<?php foreach ( SiteText::schema() as $group => $fields ) : ?>
+		<?php
+		$mk_owned = \Maapkathi\Core\Admin\Screens\HomepageScreen::owned_text_keys();
+		foreach ( SiteText::schema() as $group => $fields ) :
+			$fields = array_values( array_filter( $fields, static fn( $f ) => ! in_array( $f['key'], $mk_owned, true ) ) );
+			if ( ! $fields ) {
+				continue;
+			}
+			?>
 			<h2><?php echo esc_html( $group ); ?></h2>
+			<?php if ( 'Home' === $group ) : ?>
+				<p class="description">
+					<?php
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: link to the Homepage screen. */
+							esc_html__( 'Section headings and their wording are on the %s screen.', 'maapkathi' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
+						),
+						array( 'a' => array( 'href' => array() ) )
+					);
+					?>
+				</p>
+			<?php endif; ?>
 			<table class="form-table">
 				<?php foreach ( $fields as $field ) : ?>
 					<tr>

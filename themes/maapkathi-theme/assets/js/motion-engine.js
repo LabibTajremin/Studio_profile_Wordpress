@@ -93,6 +93,74 @@
 		} );
 	}
 
+	/**
+	 * Starts a slide's YouTube/Vimeo player by moving data-src into src.
+	 * hero.php never puts the player in the page itself: it is ~1MB of
+	 * script plus the video stream, and loading it with the page was the
+	 * biggest cost on the homepage. The poster under it shows until the
+	 * player has loaded, then the player fades in over it.
+	 */
+	function loadHeroEmbed( slide ) {
+		// Reduced motion shows the still instead (motion.css hides the player).
+		if ( ! slide || reducedMotion ) {
+			return;
+		}
+		var frame = slide.querySelector( '.mk-hero__embed iframe[data-src]' );
+		if ( ! frame ) {
+			return;
+		}
+		frame.addEventListener( 'load', function () {
+			frame.classList.add( 'is-loaded' );
+		}, { once: true } );
+		frame.src = frame.getAttribute( 'data-src' );
+		frame.removeAttribute( 'data-src' );
+	}
+
+	/**
+	 * The first slide's player starts once the page has finished loading
+	 * and gone quiet, or as soon as the visitor scrolls, taps or types —
+	 * whichever comes first — so it never competes with the first paint.
+	 */
+	function initHeroEmbeds() {
+		var hero = document.querySelector( '[data-hero]' );
+		if ( ! hero || ! hero.querySelector( 'iframe[data-src]' ) ) {
+			return;
+		}
+
+		var started = false;
+		var events = [ 'scroll', 'pointerdown', 'keydown', 'touchstart' ];
+
+		function start() {
+			if ( started ) {
+				return;
+			}
+			started = true;
+			events.forEach( function ( name ) {
+				window.removeEventListener( name, start, { passive: true } );
+			} );
+			loadHeroEmbed( hero.querySelector( '.mk-hero__slide.is-active' ) );
+		}
+
+		events.forEach( function ( name ) {
+			window.addEventListener( name, start, { passive: true } );
+		} );
+
+		function afterLoad() {
+			var idle = window.requestIdleCallback || function ( cb ) {
+				return setTimeout( cb, 1 );
+			};
+			setTimeout( function () {
+				idle( start, { timeout: 2000 } );
+			}, 3500 );
+		}
+
+		if ( 'complete' === document.readyState ) {
+			afterLoad();
+		} else {
+			window.addEventListener( 'load', afterLoad, { once: true } );
+		}
+	}
+
 	function initHeroCarousel() {
 		var hero = document.querySelector( '[data-hero]' );
 		if ( ! hero ) {
@@ -129,6 +197,7 @@
 			}
 
 			restartVideo( slides[ index ] );
+			loadHeroEmbed( slides[ index ] );
 		}
 
 		/**
@@ -430,6 +499,7 @@
 	function boot() {
 		initScrollReveal();
 		initHeroCarousel();
+		initHeroEmbeds();
 		initReducedMotionGifs();
 		initStatCounters();
 		initHeaderScrollState();

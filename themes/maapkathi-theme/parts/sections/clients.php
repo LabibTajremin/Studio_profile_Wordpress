@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string $mk_id Section instance id.
  */
-$mk_data = mk_setting( 'section_clients_enabled', true ) ? mk_content( 'clients' ) : array();
+$mk_data = mk_content( 'clients' );
 
 // Whether the tiles carry the client's name beside the logo.
 $show_client_names = (bool) mk_setting( 'clients_show_name', true );

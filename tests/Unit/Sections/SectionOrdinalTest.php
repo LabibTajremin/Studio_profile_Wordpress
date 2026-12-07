@@ -1,6 +1,6 @@
 <?php
 /**
- * Reordering the homepage by ordinal from the Appearance screen.
+ * Reordering the homepage by ordinal from the Homepage screen.
  *
  * The screen posts a number per section rather than a sorted list, so the
  * behaviour worth pinning is the sort: that a smaller number moves a
@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 final class SectionOrdinalTest extends TestCase {
 
 	/**
-	 * Mirrors Menu::save_section_order(), which is private and reads $_POST.
+	 * The Homepage screen's save path.
 	 *
 	 * @param array<string,string> $types    id => type.
 	 * @param array<string,int>    $orders   id => ordinal.
@@ -28,41 +28,7 @@ final class SectionOrdinalTest extends TestCase {
 	 * @return array<int,array{id:string,type:string,enabled:bool}>
 	 */
 	private function reorder( array $types, array $orders, array $switches ): array {
-		$rows     = array();
-		$position = 0;
-
-		foreach ( $types as $id => $type ) {
-			$id      = (string) $id;
-			$ordinal = ( 'hero' === $type )
-				? 0
-				: ( isset( $orders[ $id ] ) ? max( 1, min( 999, absint( $orders[ $id ] ) ) ) : 999 );
-
-			$rows[] = array(
-				'id'       => $id,
-				'type'     => (string) $type,
-				'enabled'  => ! empty( $switches[ $id ] ),
-				'_ordinal' => $ordinal,
-				'_seq'     => $position++,
-			);
-		}
-
-		usort(
-			$rows,
-			static function ( array $a, array $b ): int {
-				return array( $a['_ordinal'], $a['_seq'] ) <=> array( $b['_ordinal'], $b['_seq'] );
-			}
-		);
-
-		$layout = array();
-		foreach ( $rows as $row ) {
-			$layout[] = array(
-				'id'      => $row['id'],
-				'type'    => $row['type'],
-				'enabled' => $row['enabled'],
-			);
-		}
-
-		return SectionLayout::sanitize( $layout );
+		return SectionLayout::sanitize( SectionLayout::from_ordinals( $types, $orders, $switches ) );
 	}
 
 	/**

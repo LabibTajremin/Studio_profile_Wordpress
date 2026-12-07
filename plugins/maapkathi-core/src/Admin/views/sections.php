@@ -21,7 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var array<string,string>                                                                  $field_errors
  */
 $mk_pages = array(
-	'home'     => __( 'Homepage', 'maapkathi' ),
 	'work'     => __( 'Work archive', 'maapkathi' ),
 	'services' => __( 'Services page', 'maapkathi' ),
 	'about'    => __( 'About page', 'maapkathi' ),
@@ -30,8 +29,19 @@ $mk_pages = array(
 );
 ?>
 <div class="wrap mk-admin">
-	<h1><?php esc_html_e( 'Sections', 'maapkathi' ); ?></h1>
-	<p class="mk-admin-intro"><?php esc_html_e( 'The heading above each part of your site, and whether that heading is shown at all. Rename anything here — calling "Trusted by" something else changes only the words visitors read; menu links and page links pointing at that section keep working exactly as before.', 'maapkathi' ); ?></p>
+	<h1><?php esc_html_e( 'Page headings', 'maapkathi' ); ?></h1>
+	<p class="mk-admin-intro">
+		<?php
+		echo wp_kses(
+			sprintf(
+				/* translators: %s: link to the Homepage screen. */
+				esc_html__( 'The heading at the top of each inner page, and whether it is shown. Renaming one changes only the words visitors read; links to it keep working. Homepage sections are edited on the %s screen.', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
+			),
+			array( 'a' => array( 'href' => array() ) )
+		);
+		?>
+	</p>
 
 	<?php if ( $notice ) : ?>
 		<div class="notice <?php echo $field_errors ? 'notice-error' : 'notice-success'; ?>"><p><?php echo esc_html( $notice ); ?></p></div>

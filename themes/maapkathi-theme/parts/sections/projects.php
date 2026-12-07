@@ -23,9 +23,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $projects_layout = (string) mk_setting( 'projects_layout', 'showcase' );
 $gallery_per     = (int) mk_setting( 'gallery_per_load', 12 );
-$mk_data         = mk_setting( 'section_projects_enabled', true )
-	? mk_content( 'featured_projects', 'gallery' === $projects_layout ? $gallery_per : 6 )
-	: array();
+// The scrolling showcase takes every featured project (at least three,
+// topped up with recent work); the gallery pages through them instead.
+$mk_data = match ( $projects_layout ) {
+	'showcase' => mk_content( 'featured_projects', -1, 3 ),
+	'gallery'  => mk_content( 'featured_projects', $gallery_per ),
+	default    => mk_content( 'featured_projects', 6 ),
+};
 
 if ( ! $mk_data ) {
 	return;

@@ -62,11 +62,10 @@ mobile menu toggle still works.
 New `mk_reel` content type (**Maapkathi → Reels**) and a `reels` homepage
 section: a cover-flow carousel (centre card large, others fanned behind,
 autoplay with pause, arrows, dots, swipe, arrow keys). It is a normal
-section in the layout, so it has an order number and an on/off switch on
-**Appearance → Homepage sections** and in the **Section Builder**. Heading,
-subtitle and an optional note below are editable in **Site Text**
-(`home_reels_heading`, `home_reels_subtitle`, `home_reels_footnote`) or per
-section on the **Sections** screen.
+section in the layout, so its order number, on/off switch, heading,
+subtitle and the optional note below (`home_reels_heading`,
+`home_reels_subtitle`, `home_reels_footnote`) are all on the **Homepage**
+screen's Reels row.
 
 - Each reel: link + featured image (cover) + label, price, duration, button
   text/link. Links accepted: Facebook, Instagram, TikTok, YouTube (Shorts
@@ -549,3 +548,68 @@ Found by walking the site as a client would, against the live stack:
 6. Deploy to a Hostinger staging instance and repeat this session's
    sweep (every admin screen, every public page, editor-role boundary,
    theme-engine save round-trip) against the real target environment.
+
+## 1.2.0: Homepage screen, speed, reels fixes
+
+**One place for the homepage (Maapkathi → Homepage).** A homepage section
+used to be controlled from four screens: order and on/off on Appearance
+*and* the Section Builder, a second on/off on Settings
+(`section_*_enabled` — a section showed only if both were on), its heading
+on Sections, and some wording on Site Text. Now each section is one row on
+the Homepage screen (`Admin\Screens\HomepageScreen`, replaces the Section
+Builder): position number + drag, the only on/off switch, "Edit text"
+(label, heading, line under it, extra wording, link name), a link to its
+items with a count, duplicate/delete. Sections → **Page headings** (inner
+pages only); Appearance and Settings point to Homepage; Site Text hides
+the keys Homepage owns and no longer blanks keys it does not show. The old
+Section Builder URL redirects. Migration 1.2.0 turns a section off in the
+layout if its old Settings switch was off, then drops those keys. The
+partner band (rendered above every footer) follows the layout's Partners
+switch. Verified in Docker with Playwright: reorder by number (both
+directions) and drag, switches, text save, saves on Site Text / Page
+headings / Settings leave Homepage values intact, no PHP notices, no
+sideways scroll at 390px.
+
+**Demo reels.** Migration 1.2.0 queues three public interior-design videos
+(two YouTube Shorts, one Vimeo; embeddable per oEmbed) as `_mk_demo_content`
+reels, created on the first request of any kind after the update, and only
+on a site with **no reels at all**; runs once (`mk_demo_reel` = done), so
+deleted demos never return and no update ever touches existing reels.
+
+**Reels not showing / not playing (live).** LiteSpeed only purges pages for
+public posts; reels, sections and settings are not, so a new reel stayed
+off the cached homepage. `Support\CachePurge` purges the page cache
+(LiteSpeed, WP Rocket, W3TC, WP Super Cache) once per request when an
+editor changes Maapkathi content/settings. The CSP `frame-src` allowed only
+YouTube/Vimeo, so Facebook, Instagram and TikTok players (and the Google
+map) were blocked; now `Security::FRAME_SOURCES`. A reel without a saved
+cover falls back to YouTube's still.
+
+**Speed.** Live homepage (Lighthouse mobile, measured from here): 47, TBT
+1.5s, 6.8MB — mostly the hero's YouTube and Vimeo players loading with the
+page. Players now load from `data-src` after the page settles or on first
+interaction (later slides when shown); responsive srcset for hero and logo;
+a video link pasted as a poster is no longer used as an image; async Google
+Fonts; dashicons only when a legacy dashicon is used. Local, same content:
+mobile 69 → 99, TBT 1000 → 30ms. Not re-measured on Hostinger yet.
+
+Plugin and theme versions are now 1.2.0 (were 0.1.0 forever), so an
+uploaded zip shows as newer than the installed copy.
+
+### Featured work: scrolling rail
+- Showcase layout is now a full-width rail of large tiles (4:5 / 5:6) holding
+  **every** featured project, topped up with recent projects to at least 3
+  (`Content::featured_projects( -1, 3 )`).
+- `showcase.js`: tiles shrink/fade toward the edges and images drift
+  (parallax) via per-tile `--mk-edge`/`--mk-shift`; mouse drag; a slow glide
+  (one tile every 4.2s while on screen) that stops for good on touch, drag,
+  arrows, focus or sideways wheel, pauses on hover, and never runs under
+  reduced motion. Snapping is enabled only after the script copies the bleed
+  padding into scroll-padding.
+- Migration 1.2.0 moves `projects_layout` gallery → showcase once (switchable
+  back in Settings).
+- Fixed: the reels cover flow widened the page on phones (section now
+  `overflow-x: clip`).
+- Verified in Docker with Playwright: 7 tiles, glide advances, drag scrolls
+  without following the link, glide stops after drag, no horizontal scroll at
+  390px, reduced motion keeps it still, no JS errors.
