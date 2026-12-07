@@ -391,6 +391,9 @@ function mk_theme_image_attrs( string $url, string $sizes ): array {
 		return $out;
 	}
 
+	// Typed loosely on purpose: the stubs promise width/height, but an SVG
+	// or a half-processed upload can have metadata without them.
+	/** @var array<string, mixed>|false $meta */
 	$meta = wp_get_attachment_metadata( $id );
 	if ( is_array( $meta ) ) {
 		$out['width']  = (int) ( $meta['width'] ?? 0 );
