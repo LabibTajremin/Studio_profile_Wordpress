@@ -391,13 +391,19 @@ function mk_theme_image_attrs( string $url, string $sizes ): array {
 		return $out;
 	}
 
-	// Typed loosely on purpose: the stubs promise width/height, but an SVG
-	// or a half-processed upload can have metadata without them.
-	/** @var array<string, mixed>|false $meta */
+	// Defaults merged in: the stubs promise width/height, but an SVG or a
+	// half-processed upload can have metadata without them.
 	$meta = wp_get_attachment_metadata( $id );
 	if ( is_array( $meta ) ) {
-		$out['width']  = (int) ( $meta['width'] ?? 0 );
-		$out['height'] = (int) ( $meta['height'] ?? 0 );
+		$dims          = wp_parse_args(
+			$meta,
+			array(
+				'width'  => 0,
+				'height' => 0,
+			)
+		);
+		$out['width']  = (int) $dims['width'];
+		$out['height'] = (int) $dims['height'];
 	}
 
 	$srcset = wp_get_attachment_image_srcset( $id, 'full' );
