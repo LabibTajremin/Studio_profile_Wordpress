@@ -70,7 +70,7 @@ $mk_reels_auto = (bool) mk_setting( 'reels_autoplay', true );
 						)
 					);
 					?>
-					<li class="mk-reels__item" data-embed="<?php echo esc_url( $mk_reel_parsed['embed'] ); ?>" data-preview="<?php echo esc_url( \Maapkathi\Core\Video\ReelEmbed::preview_url( $mk_reel_parsed ) ); ?>" data-platform="<?php echo esc_attr( $mk_reel_parsed['platform'] ); ?>" aria-roledescription="<?php esc_attr_e( 'slide', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: position, 2: total. */ __( '%1$d of %2$d', 'maapkathi' ), $mk_reel_index + 1, $mk_reels_total ) ); ?>">
+					<li class="mk-reels__item" data-embed="<?php echo esc_url( $mk_reel_parsed['embed'] ); ?>" data-preview="<?php echo esc_url( \Maapkathi\Core\Video\ReelEmbed::preview_url( $mk_reel_parsed ) ); ?>" data-platform="<?php echo esc_attr( $mk_reel_parsed['platform'] ); ?>" data-platform-label="<?php echo esc_attr( $mk_reel_platform ); ?>" aria-roledescription="<?php esc_attr_e( 'slide', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: position, 2: total. */ __( '%1$d of %2$d', 'maapkathi' ), $mk_reel_index + 1, $mk_reels_total ) ); ?>">
 						<article class="mk-reel">
 							<?php if ( $mk_reel_cover ) : ?>
 								<?php echo $mk_reel_cover; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated <img>. ?>
@@ -147,6 +147,11 @@ $mk_reels_auto = (bool) mk_setting( 'reels_autoplay', true );
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
 				</button>
 				<div class="mk-reels__frame" data-reels-frame></div>
+				<?php // Filled in by reels.js with the open reel's own link; always a new tab, so the site stays open. ?>
+				<a class="mk-reels__external" data-reels-external href="#" target="_blank" rel="noopener noreferrer" data-label="<?php /* translators: %s: platform name, e.g. Facebook. */ esc_attr_e( 'Watch more on %s', 'maapkathi' ); ?>">
+					<span data-reels-external-text></span>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" /></svg>
+				</a>
 			</dialog>
 		</div>
 

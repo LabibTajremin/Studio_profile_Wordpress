@@ -628,6 +628,10 @@ uploaded zip shows as newer than the installed copy.
 - Migration 1.2.0 also inserts the Reels row straight after Featured work
   when the stored layout predates Reels (otherwise it was appended at the
   bottom), and moves Featured work to Showcase from any layout.
+- The reel dialog has its own "Watch more on <platform> ↗" button under
+  the player, always `target=_blank`; links inside the platform's player
+  that try to replace the page are blocked by the sandbox (the page stays).
+- Reels autoplay is on by default (unset setting = on).
 - Every link to another site opens in a new tab (`initExternalLinks` in
   motion-engine.js, set at click time). The reel player dialog's iframe is
   sandboxed without top navigation, so links inside a Facebook/TikTok

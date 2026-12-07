@@ -281,6 +281,18 @@
 			iframe.setAttribute( 'sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms' );
 			iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 			frame.setAttribute( 'data-platform', item.getAttribute( 'data-platform' ) || '' );
+
+			// "Watch more on Facebook" (or wherever the reel lives): the
+			// way out to the platform, always in a new tab.
+			var external = dialog.querySelector( '[data-reels-external]' );
+			var playLink = item.querySelector( '.mk-reel__play' );
+			if ( external && playLink ) {
+				external.href = playLink.href;
+				var text = external.querySelector( '[data-reels-external-text]' );
+				if ( text ) {
+					text.textContent = ( external.getAttribute( 'data-label' ) || 'Watch more on %s' ).replace( '%s', item.getAttribute( 'data-platform-label' ) || '' );
+				}
+			}
 			frame.innerHTML = '';
 			frame.appendChild( iframe );
 			stopPreview();
