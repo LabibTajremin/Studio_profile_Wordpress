@@ -27,7 +27,7 @@ if ( ! $mk_partners ) {
 	return;
 }
 
-$mk_partners_layout  = (string) mk_setting( 'partners_layout', 'grid' );
+$mk_partners_layout  = (string) mk_setting( 'partners_layout', 'marquee' );
 $mk_partners_per_row = (int) mk_setting( 'partners_per_row', 5 );
 $mk_partners_logo_h  = (int) mk_setting( 'partners_max_logo_h', 48 );
 $mk_partners_grey    = (bool) mk_setting( 'partners_greyscale', true );

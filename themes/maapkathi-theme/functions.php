@@ -120,6 +120,11 @@ add_action(
 			wp_enqueue_script( 'maapkathi-reels', mk_asset_url( '/assets/js/reels.js' ), array(), mk_asset_version( '/assets/js/reels.js' ), true );
 		}
 
+		// The testimonials carousel only ships where testimonials render.
+		if ( is_front_page() && mk_theme_section_type_enabled( 'testimonials' ) ) {
+			wp_enqueue_script( 'maapkathi-testimonials', mk_asset_url( '/assets/js/testimonials.js' ), array(), mk_asset_version( '/assets/js/testimonials.js' ), true );
+		}
+
 		// The marquee script only exists to pause the band in a hidden tab,
 		// so it is pointless anywhere the band is not a marquee.
 		if ( mk_theme_has_partner_marquee() ) {
@@ -856,7 +861,7 @@ function mk_theme_has_partner_marquee(): bool {
 		return false;
 	}
 
-	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
+	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'marquee' ) ) {
 		return false;
 	}
 
@@ -876,3 +881,73 @@ add_filter(
 		return $classes;
 	}
 );
+
+/**
+ * Third-party scripts that wait until the visitor does something.
+ *
+ * Google's tag (Site Kit, about 550KB of JavaScript) and Hostinger's Reach
+ * widget used to run while the homepage was still loading, and on a phone
+ * they were most of the time the page could not respond to a tap, the
+ * main reason its speed score was near zero. They now start at the
+ * visitor's first scroll, tap, click or key press, or after a few seconds
+ * at the latest, so analytics still records every visit. The site's own
+ * scripts are not affected.
+ *
+ * @param string $tag    The <script> tag.
+ * @param string $handle Script handle.
+ * @param string $src    Script URL.
+ * @return string
+ */
+function mk_theme_delay_third_party( string $tag, string $handle, string $src ): string {
+	unset( $handle );
+	if ( is_admin() || ! preg_match( '#^https?://(www\.googletagmanager\.com/gtag/js|cdn-reach\.hostinger\.com/)#i', $src ) ) {
+		return $tag;
+	}
+
+	// Rewrites a tag WordPress already built from an enqueued script; nothing new is printed here.
+	return (string) preg_replace( '#<script\b([^>]*?)\ssrc=#i', '<script type="text/mk-delayed"$1 data-mk-src=', $tag, 1 ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript
+}
+add_filter( 'script_loader_tag', 'mk_theme_delay_third_party', 20, 3 );
+
+add_action(
+	'wp_enqueue_scripts',
+	static function (): void {
+		wp_enqueue_script( 'maapkathi-delayed-scripts', mk_asset_url( '/assets/js/delayed-scripts.js' ), array(), mk_asset_version( '/assets/js/delayed-scripts.js' ), true );
+	}
+);
+
+if ( ! function_exists( 'mk_theme_nav_icon' ) ) {
+	/**
+	 * A small line icon for a menu page, picked from its label or address
+	 * (the phone's bottom bar and the slide-in menu).
+	 *
+	 * @param string $label Page label.
+	 * @param string $href  Page address.
+	 * @return string SVG markup (fixed, safe).
+	 */
+	function mk_theme_nav_icon( string $label, string $href ): string {
+		$text = strtolower( trim( $label . ' ' . $href ) );
+
+		// Each entry: words that pick it (a regular expression), then the icon.
+		$paths = array(
+			array( '^home$|^হোম$', '<path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/>' ),
+			array( 'work|project|portfolio|gallery|কাজ|প্রজেক্ট', '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>' ),
+			array( 'service|সেবা|সার্ভিস', '<path d="M12 3l2.2 5.3 5.8.5-4.4 3.8 1.3 5.6L12 15.3 7.1 18.2l1.3-5.6L4 8.8l5.8-.5z"/>' ),
+			array( 'contact|যোগাযোগ|কন্টাক্ট', '<path d="M4 5.5h16v10H9l-5 4z"/>' ),
+			array( 'team|people|টিম', '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16.5 14.6c2 .2 3.5 1.6 4 4"/>' ),
+			array( 'about|story|আমাদের|সম্পর্কে', '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/>' ),
+			array( 'blog|news|journal|article|ব্লগ', '<path d="M6 3.5h9l3 3v14H6z"/><path d="M9 10h6M9 13.5h6M9 17h4"/>' ),
+			array( 'shop|store|product|দোকান', '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>' ),
+		);
+
+		$path = '<circle cx="12" cy="12" r="3.5"/>';
+		foreach ( $paths as $entry ) {
+			if ( preg_match( '/' . $entry[0] . '/u', $text ) ) {
+				$path = $entry[1];
+				break;
+			}
+		}
+
+		return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $path . '</svg>';
+	}
+}

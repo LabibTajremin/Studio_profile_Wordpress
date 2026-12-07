@@ -124,6 +124,53 @@ final class ReelEmbed {
 	}
 
 	/**
+	 * The picture shown on a reel's card: the Thumbnail chosen in the reel's
+	 * box, else an older featured image, else the platform's own still.
+	 *
+	 * Only a real image address is returned. Something on a site (another
+	 * plugin, a CDN rewrite) once handed back the video link in place of
+	 * the picture, which the browser draws as a black card; such a value is
+	 * skipped for the uploaded file's own address.
+	 *
+	 * @param int                  $post_id Reel post id.
+	 * @param array{thumb?:string} $parsed  Result of parse(), for the platform still.
+	 * @return string
+	 */
+	public static function cover_url( int $post_id, array $parsed ): string {
+		$ids = array( (int) get_post_meta( $post_id, 'mk_reel_cover', true ), (int) get_post_thumbnail_id( $post_id ) );
+
+		foreach ( $ids as $id ) {
+			if ( $id <= 0 || ! wp_attachment_is_image( $id ) ) {
+				continue;
+			}
+			$src = wp_get_attachment_image_url( $id, 'medium_large' );
+			if ( is_string( $src ) && self::is_picture_url( $src ) ) {
+				return $src;
+			}
+			$file    = (string) get_post_meta( $id, '_wp_attached_file', true );
+			$uploads = wp_get_upload_dir();
+			if ( '' !== $file && empty( $uploads['error'] ) ) {
+				return trailingslashit( (string) $uploads['baseurl'] ) . ltrim( $file, '/' );
+			}
+		}
+
+		$thumb = (string) ( $parsed['thumb'] ?? '' );
+
+		return self::is_picture_url( $thumb ) ? $thumb : '';
+	}
+
+	/**
+	 * Whether a URL can be a picture: an http(s) address that is not itself
+	 * a video link.
+	 *
+	 * @param string $url Address.
+	 * @return bool
+	 */
+	private static function is_picture_url( string $url ): bool {
+		return 1 === preg_match( '#^(https?:)?//#i', $url ) && null === self::parse( $url );
+	}
+
+	/**
 	 * Whether a link is a TikTok short link (vm./vt.tiktok.com, tiktok.com/t/…),
 	 * which carries no video id and has to be followed once to get one.
 	 *
@@ -139,6 +186,27 @@ final class ReelEmbed {
 
 		return in_array( $host, self::TIKTOK_SHORT, true )
 			|| ( in_array( $host, self::TIKTOK_HOSTS, true ) && str_starts_with( (string) ( $parts['path'] ?? '' ), '/t/' ) );
+	}
+
+	/**
+	 * Whether a link is a Facebook share or short link (/share/r/…,
+	 * /share/v/…, fb.watch/…). Facebook's "Share → Copy link" hands these
+	 * out, but its video player cannot open them ("Video unavailable"), so
+	 * they are followed once at save time to the real /reel/ or /videos/
+	 * address.
+	 *
+	 * @param string $url Link as pasted.
+	 * @return bool
+	 */
+	public static function is_facebook_share_link( string $url ): bool {
+		$parts = wp_parse_url( preg_match( '#^https?://#i', trim( $url ) ) ? trim( $url ) : 'https://' . trim( $url ) );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+		$host = strtolower( (string) $parts['host'] );
+
+		return str_contains( $host, 'fb.watch' )
+			|| ( in_array( $host, self::FACEBOOK_HOSTS, true ) && (bool) preg_match( '#^/share/(?:r|v)/#', (string) ( $parts['path'] ?? '' ) ) );
 	}
 
 	/**

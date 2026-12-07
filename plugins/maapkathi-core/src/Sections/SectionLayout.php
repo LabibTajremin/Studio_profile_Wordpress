@@ -70,8 +70,8 @@ final class SectionLayout {
 	/**
 	 * The current layout.
 	 *
-	 * Any homepage type missing from a stored layout is appended rather
-	 * than dropped, so a plugin update that introduces a new section type
+	 * Any homepage type missing from a stored layout is added (after the
+	 * section it follows by default) rather than dropped, so a plugin update that introduces a new section type
 	 * does not require the admin to go and find it.
 	 *
 	 * @return array<int,array{id:string,type:string,enabled:bool}>
@@ -86,10 +86,16 @@ final class SectionLayout {
 		$layout = self::sanitize( $stored );
 		$types  = array_column( $layout, 'type' );
 
+		// A missing type goes straight after the section that comes before
+		// it by default (Reels after Featured work), not to the very end.
+		$previous = null;
 		foreach ( self::defaults() as $default ) {
 			if ( ! in_array( $default['type'], $types, true ) ) {
-				$layout[] = $default;
+				$at = null === $previous ? false : array_search( $previous, array_column( $layout, 'type' ), true );
+				array_splice( $layout, false === $at ? count( $layout ) : (int) $at + 1, 0, array( $default ) );
+				$types[] = $default['type'];
 			}
+			$previous = $default['type'];
 		}
 
 		return $layout;

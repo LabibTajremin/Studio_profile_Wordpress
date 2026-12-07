@@ -62,6 +62,14 @@ anything is done or broken.**
   timeout through this proxy) — PHPUnit/PHPCS/PHPStan are declared in
   `composer.json` but have never actually run. `npm install` works fine
   (npmjs.org isn't blocked).
+- **phpcs and phpstan can run locally** even without composer: `git clone`
+  from github.com works (only the archive/zip API is blocked). Clone
+  PHP_CodeSniffer `3.13.5`, WordPress-Coding-Standards `3.1.0`,
+  PHPCSUtils, PHPCSExtra (set them as `installed_paths`), and
+  phpstan/phpstan `1.12.34` (ships `phpstan.phar`),
+  szepeviktor/phpstan-wordpress `v1.3.5`, php-stubs/wordpress-stubs
+  `v6.9.4` into `vendor/` (gitignored) with a small PSR-4 `vendor/autoload.php`.
+  Run both before pushing; CI fails on phpcs *warnings* too.
 - Tests in `tests/Unit/` are real PHPUnit tests but were only verified via
   a standalone smoke-test PHP script (no PHPUnit binary available).
 

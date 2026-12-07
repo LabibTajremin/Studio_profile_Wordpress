@@ -629,8 +629,10 @@ uploaded zip shows as newer than the installed copy.
   when the stored layout predates Reels (otherwise it was appended at the
   bottom), and moves Featured work to Showcase from any layout.
 - The reel dialog has its own "Watch more on <platform> ↗" button under
-  the player, always `target=_blank`; links inside the platform's player
-  that try to replace the page are blocked by the sandbox (the page stays).
+  the player, always `target=_blank`; YouTube/Vimeo players are sandboxed so
+  their links cannot replace the page. Facebook/Instagram/TikTok are NOT
+  sandboxed: Facebook showed "Video unavailable" when sandboxed (seen on the
+  live site), so their own in-player links can still navigate the tab.
 - Reels autoplay is on by default (unset setting = on).
 - Every link to another site opens in a new tab (`initExternalLinks` in
   motion-engine.js, set at click time). The reel player dialog's iframe is
@@ -671,3 +673,58 @@ uploaded zip shows as newer than the installed copy.
 - Verified in Docker with Playwright: 7 tiles, glide advances, drag scrolls
   without following the link, glide stops after drag, no horizontal scroll at
   390px, reduced motion keeps it still, no JS errors.
+
+## 1.2.1: reels play ahead, testimonials carousel, mobile speed
+
+Verified in the Docker stack (Playwright + Lighthouse), both Classic and Premium:
+
+- **Reels**: the next reel's player starts ~3.5s before the carousel
+  moves, hidden behind its thumbnail, so it is already playing when it
+  reaches the middle. Touch no longer leaves the carousel "hovered" (it
+  used to stop after a tap on a phone). Thumbnail is a field in the
+  reel's own box (`mk_reel_cover`); the sidebar "Featured image" box is
+  gone and migration 1.2.1 copies it across. A cover that resolves to a
+  non-image address (seen live on one site) falls back to the uploaded
+  file, then to the branded cover; a broken image is replaced in JS.
+- **Facebook share links** (`/share/v/…`, `fb.watch`) cannot play in
+  Facebook's embed ("Video unavailable"). Save tries to follow the
+  redirect (Facebook usually refuses server requests: HTTP 400), else the
+  editor shows a warning asking for the facebook.com/reel/ID address.
+- **Layout**: a Reels row stored below the CTA moves after Featured work
+  (1.2.1); `SectionLayout::get()` now inserts any missing type after its
+  default predecessor instead of at the end.
+- **Partners** scroll (marquee) by default and once on update.
+- **Testimonials**: name, stars, quote; an auto-scrolling carousel
+  (`testimonials.js`) with the middle card lifted. **FAQ**: one open at a time
+  (`<details name>` + JS fallback).
+- **Mobile speed** (live maapkathi.com scored 1; the same code locally
+  scores 99): the live hero was a 1.17MB PNG attachment with *no* resized
+  copies, so phones got the original. `Support\ImageSizes` makes the
+  missing copies in the admin (one image per page load) and saves PNG
+  copies as WebP where supported. Google's tag (Site Kit, ~550KB) and
+  Hostinger Reach are delayed until first interaction or 6s after load.
+  Logo images are `fetchpriority="low"`. Not re-measured on the live
+  host: Hostinger returns 403 to Lighthouse from here.
+
+### Phone navigation (bottom bar)
+
+Below 900px the header hamburger is replaced by an app-style bar along
+the bottom (`parts/tabbar.php`): two menu pages, the logo raised in the
+middle (goes home), Contact (wherever it sits in the menu) and "Menu",
+which opens the full menu. The full menu now has the logo at the top
+(goes home), a Home entry, a left-aligned list and the call button.
+Icons are picked from each page's label/address. Verified at 390px and
+1280px with Playwright (bar hidden on desktop, menu opens/closes).
+
+### Featured work fills the row; slide-in phone menu
+
+- Showcase with six projects or fewer, on screens 992px and wider: one row
+  of equal columns filling the section (3 featured = 3 columns … 6 = 6),
+  no scroll, no empty space after the last tile, no arrows. More than
+  six, or phones/tablets: the scrolling rail as before.
+- Phone menu (header hamburger or bottom bar "Menu") is a side menu with an icon per page, sliding in from the right (iOS-style easing) over
+  a dimmed page; closes from its Close button, the bottom bar's
+  Menu→Close button, a tap on the dimmed page, Escape, or a swipe right.
+  `body.mk-menu-open` no longer sets `touch-action: none`.
+- Mobile audit (Playwright, 360/390px, 7 pages): no element wider than
+  the screen, no horizontal scroll.

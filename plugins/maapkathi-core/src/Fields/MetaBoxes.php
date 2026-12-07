@@ -286,7 +286,13 @@ final class MetaBoxes {
 					'key'   => 'mk_reel_url',
 					'label' => __( 'Reel / video link', 'maapkathi' ),
 					'type'  => 'url',
-					'help'  => __( 'Paste the link from Facebook, Instagram, TikTok, YouTube (Shorts or normal videos) or Vimeo — e.g. https://www.facebook.com/reel/123…, https://www.instagram.com/reel/AbC…, https://www.tiktok.com/@shop/video/123…, https://youtube.com/shorts/AbC…. The video must be public. Cover picture: set "Featured image". For YouTube, TikTok and Vimeo it is fetched automatically when left empty; Facebook and Instagram do not allow that, so upload one yourself.', 'maapkathi' ),
+					'help'  => __( 'Paste the link from Facebook, Instagram, TikTok, YouTube (Shorts or normal videos) or Vimeo — e.g. https://www.facebook.com/reel/123…, https://www.instagram.com/reel/AbC…, https://www.tiktok.com/@shop/video/123…, https://youtube.com/shorts/AbC…. The video must be public.', 'maapkathi' ),
+				),
+				array(
+					'key'   => 'mk_reel_cover',
+					'label' => __( 'Thumbnail (cover picture)', 'maapkathi' ),
+					'type'  => 'media',
+					'help'  => __( 'A still from the video, shown on the card before it plays and while other reels play. Best upright (9:16). For YouTube, TikTok and Vimeo it is fetched automatically when left empty; Facebook and Instagram do not allow that, so choose one here (a screenshot of the video works).', 'maapkathi' ),
 				),
 				array(
 					'key'   => 'mk_reel_category',

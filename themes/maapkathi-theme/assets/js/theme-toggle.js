@@ -41,16 +41,45 @@
 			} );
 		}
 
-		var menuToggle = document.querySelector( '.mk-menu-toggle' );
+		// The header's hamburger and the "Menu" button on the phone's
+		// bottom bar both open the same menu.
+		var menuToggles = Array.prototype.slice.call( document.querySelectorAll( '.mk-menu-toggle, [data-mk-menu-open]' ) );
+		var menuToggle = menuToggles[ 0 ];
 		var mobileMenu = document.getElementById( 'mk-mobile-menu' );
+		var opener = null;
 
 		if ( menuToggle && mobileMenu ) {
 			var closeBtn = mobileMenu.querySelector( '.mk-mobile-menu__close' );
 
+			var closeTimer = null;
+			var panel = mobileMenu.querySelector( '.mk-mobile-menu__panel' );
+
+			// Opens with a slide in from the right: shown first, then moved
+			// in a frame later so the transition runs. Closes the same way
+			// in reverse, and is hidden once the panel has slid out.
+			function showMenu( open ) {
+				window.clearTimeout( closeTimer );
+				if ( open ) {
+					mobileMenu.hidden = false;
+					mobileMenu.classList.add( 'is-visible' );
+					// Read a layout value so the start position is painted
+					// before the panel moves.
+					void mobileMenu.offsetWidth;
+					mobileMenu.classList.add( 'is-open' );
+				} else {
+					mobileMenu.classList.remove( 'is-open' );
+					closeTimer = window.setTimeout( function () {
+						mobileMenu.classList.remove( 'is-visible' );
+						mobileMenu.hidden = true;
+					}, 480 );
+				}
+			}
+
 			function setMenu( open ) {
-				mobileMenu.hidden = ! open;
-				mobileMenu.classList.toggle( 'is-open', open );
-				menuToggle.setAttribute( 'aria-expanded', String( open ) );
+				showMenu( open );
+				menuToggles.forEach( function ( button ) {
+					button.setAttribute( 'aria-expanded', String( open ) );
+				} );
 
 				// The overlay is position:fixed over the whole viewport, so
 				// without this the page behind it still scrolls under the
@@ -64,13 +93,16 @@
 					if ( closeBtn ) {
 						closeBtn.focus();
 					}
-				} else {
-					menuToggle.focus();
+				} else if ( opener && opener.offsetParent ) {
+					opener.focus();
 				}
 			}
 
-			menuToggle.addEventListener( 'click', function () {
-				setMenu( mobileMenu.hidden );
+			menuToggles.forEach( function ( button ) {
+				button.addEventListener( 'click', function () {
+					opener = button;
+					setMenu( ! mobileMenu.classList.contains( 'is-open' ) );
+				} );
 			} );
 
 			// The close button existed in the markup and in the stylesheet
@@ -83,6 +115,42 @@
 				} );
 			}
 
+			// Swipe the panel to the right to close it; it follows the finger.
+			if ( panel ) {
+				var dragStart = null;
+				var dragX = 0;
+				panel.addEventListener( 'touchstart', function ( event ) {
+					dragStart = event.touches[ 0 ].clientX;
+					dragX = 0;
+				}, { passive: true } );
+				panel.addEventListener( 'touchmove', function ( event ) {
+					if ( null === dragStart ) {
+						return;
+					}
+					dragX = Math.max( 0, event.touches[ 0 ].clientX - dragStart );
+					if ( dragX > 6 ) {
+						mobileMenu.classList.add( 'is-dragging' );
+						mobileMenu.style.setProperty( '--mk-drag', dragX + 'px' );
+					}
+				}, { passive: true } );
+				panel.addEventListener( 'touchend', function () {
+					mobileMenu.classList.remove( 'is-dragging' );
+					mobileMenu.style.removeProperty( '--mk-drag' );
+					if ( dragX > 70 ) {
+						setMenu( false );
+					}
+					dragStart = null;
+					dragX = 0;
+				} );
+			}
+
+			// A tap on the dimmed page beside the panel closes it.
+			mobileMenu.addEventListener( 'click', function ( event ) {
+				if ( ! event.target.closest( '.mk-mobile-menu__panel' ) ) {
+					setMenu( false );
+				}
+			} );
+
 			Array.prototype.forEach.call( mobileMenu.querySelectorAll( 'a' ), function ( link ) {
 				link.addEventListener( 'click', function () {
 					setMenu( false );
@@ -90,7 +158,7 @@
 			} );
 
 			document.addEventListener( 'keydown', function ( event ) {
-				if ( ( 'Escape' === event.key || 'Esc' === event.key ) && ! mobileMenu.hidden ) {
+				if ( ( 'Escape' === event.key || 'Esc' === event.key ) && mobileMenu.classList.contains( 'is-open' ) ) {
 					setMenu( false );
 				}
 			} );
@@ -102,7 +170,7 @@
 			if ( window.matchMedia ) {
 				var wide = window.matchMedia( '(min-width: 900px)' );
 				var onWide = function ( event ) {
-					if ( event.matches && ! mobileMenu.hidden ) {
+					if ( event.matches && mobileMenu.classList.contains( 'is-open' ) ) {
 						setMenu( false );
 					}
 				};

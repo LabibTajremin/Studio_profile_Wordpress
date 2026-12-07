@@ -357,8 +357,8 @@ body.home .mk-site-header--custom .mk-menu-toggle {
    overlay still scrolls under the menu on touch devices. */
 body.mk-menu-open {
 	overflow: hidden;
-	touch-action: none;
 }
+.mk-mobile-menu { overscroll-behavior: contain; }
 .mk-mobile-menu ul { list-style: none; padding: 0; text-align: center; }
 .mk-mobile-menu li { font-size: 1.5rem; margin-block: 1rem; opacity: 0; transform: translateY(var(--motion-distance)); transition: opacity var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease); transition-delay: calc(var(--mk-stagger-index, 0) * var(--motion-stagger)); }
 .mk-mobile-menu.is-open li { opacity: 1; transform: none; }
@@ -377,6 +377,217 @@ body.mk-menu-open {
 }
 @media (min-width: 900px) {
 	.mk-menu-toggle, .mk-mobile-menu { display: none; }
+}
+
+/* Full menu (phones): a panel that slides in from the right, like an
+   iPhone sheet, over the dimmed page; tapping the dimmed page, the Close
+   button, the bar's "Close" or a swipe to the right slides it away again.
+   Logo at the top (it goes home), the pages in a large list, and the call
+   button at the bottom. theme-toggle.js adds .is-visible, then .is-open a
+   frame later so the slide animates, and the reverse on close. */
+.mk-mobile-menu {
+	flex-direction: row;
+	justify-content: flex-end;
+	align-items: stretch;
+	gap: 0;
+	padding: 0;
+	background: rgb(0 0 0 / 0);
+	color: var(--accent-foreground);
+	transition: background-color 0.45s ease;
+}
+.mk-mobile-menu.is-visible { display: flex; }
+.mk-mobile-menu.is-open { background: rgb(0 0 0 / 0.45); }
+.mk-mobile-menu__panel {
+	display: flex;
+	flex-direction: column;
+	width: min(84vw, 360px);
+	height: 100%;
+	padding: max(1rem, env(safe-area-inset-top)) 1.5rem 1.5rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--accent);
+	color: var(--accent-foreground);
+	border-radius: 22px 0 0 22px;
+	box-shadow: -24px 0 48px -24px rgb(0 0 0 / 0.55);
+	transform: translateX(105%);
+	transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+	will-change: transform;
+}
+.mk-mobile-menu.is-open .mk-mobile-menu__panel { transform: translateX(var(--mk-drag, 0px)); }
+.mk-mobile-menu.is-dragging .mk-mobile-menu__panel { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+	.mk-mobile-menu,
+	.mk-mobile-menu__panel { transition-duration: 0.01s; }
+}
+.mk-mobile-menu__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	min-height: 52px;
+}
+.mk-mobile-menu__logo {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.65rem;
+	min-width: 0;
+	font-family: var(--font-headings);
+	font-size: 1.15rem;
+}
+.mk-mobile-menu__logo img { height: 36px; width: auto; }
+.mk-mobile-menu__logo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-mobile-menu .mk-mobile-menu__close {
+	position: static;
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	width: auto;
+	height: auto;
+	min-height: 44px;
+	padding: 0.5rem 1rem;
+	border: 1px solid color-mix(in srgb, var(--accent-foreground) 45%, transparent);
+	border-radius: 999px;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+.mk-mobile-menu__close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+/* The pages as a side menu, like an admin sidebar: an icon beside each
+   name, compact rows, and the current page on a highlighted pill. */
+.mk-mobile-menu ul { text-align: left; margin: 1.25rem 0 auto; display: grid; gap: 0.2rem; }
+.mk-mobile-menu li { margin-block: 0; font-size: 1rem; transform: translateX(16px); }
+.mk-mobile-menu.is-open li { transform: none; }
+.mk-mobile-menu li a {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	min-height: 48px;
+	padding: 0.6rem 0.85rem;
+	border-radius: 12px;
+	font-family: var(--font-nav, inherit);
+	font-size: 1.05rem;
+	font-weight: 500;
+	transition: background-color 0.2s ease;
+}
+.mk-mobile-menu li a svg {
+	flex: 0 0 auto;
+	width: 21px;
+	height: 21px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	opacity: 0.85;
+}
+.mk-mobile-menu li a:hover,
+.mk-mobile-menu li a:focus-visible { background: color-mix(in srgb, var(--accent-foreground) 10%, transparent); }
+.mk-mobile-menu li a[aria-current="page"] {
+	background: color-mix(in srgb, var(--accent-foreground) 18%, transparent);
+	font-weight: 700;
+}
+.mk-mobile-menu li a[aria-current="page"] svg { opacity: 1; }
+.mk-mobile-menu__call {
+	display: block;
+	margin-top: 2rem;
+	padding: 0.95rem 1rem;
+	border-radius: 999px;
+	text-align: center;
+	font-weight: 600;
+	background: var(--accent-foreground);
+	color: var(--accent) !important;
+}
+
+/* App-style bar along the bottom of the screen (phones). */
+.mk-tabbar {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	/* Above the full menu (200): "Menu" turns into "Close" while it is open. */
+	z-index: 250;
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	align-items: end;
+	padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
+	background: color-mix(in srgb, var(--background) 88%, transparent);
+	-webkit-backdrop-filter: saturate(1.4) blur(14px);
+	backdrop-filter: saturate(1.4) blur(14px);
+	border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+	box-shadow: 0 -8px 24px -16px rgb(0 0 0 / 0.35);
+	color: var(--foreground);
+	font-family: var(--font-nav, inherit);
+}
+.mk-tabbar__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.2rem;
+	min-height: 48px;
+	padding: 0.3rem 0.1rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 0.68rem;
+	line-height: 1.1;
+	text-decoration: none;
+	opacity: 0.72;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.mk-tabbar__item svg {
+	width: 22px;
+	height: 22px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.mk-tabbar__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-tabbar__item[aria-current="page"] { opacity: 1; color: var(--accent-readable, var(--accent)); font-weight: 600; }
+.mk-tabbar__item:focus-visible,
+.mk-tabbar__home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+/* The logo, raised in the middle, goes home. */
+.mk-tabbar__home {
+	display: flex;
+	justify-content: center;
+	text-decoration: none;
+}
+.mk-tabbar__logo {
+	display: grid;
+	place-items: center;
+	width: 58px;
+	height: 58px;
+	margin-top: -22px;
+	border-radius: 50%;
+	background: var(--background);
+	border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+	box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.45);
+	overflow: hidden;
+}
+.mk-tabbar__logo img { width: 40px; height: 40px; object-fit: contain; }
+.mk-tabbar__home[aria-current="page"] .mk-tabbar__logo { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 10px 24px -10px rgb(0 0 0 / 0.45); }
+@media (max-width: 899px) {
+	/* Room at the bottom of the footer (in its own colour), so the bar
+	   never covers the copyright line. */
+	.mk-site-footer { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+.mk-tabbar__icon-close,
+.mk-tabbar__label-close,
+.mk-menu-toggle--tab[aria-expanded="true"] .mk-tabbar__icon-open,
+.mk-menu-toggle--tab[aria-expanded="true"] .mk-tabbar__label-open { display: none; }
+.mk-menu-toggle--tab[aria-expanded="true"] .mk-tabbar__icon-close,
+.mk-menu-toggle--tab[aria-expanded="true"] .mk-tabbar__label-close { display: block; }
+.mk-menu-toggle--tab[aria-expanded="true"] { opacity: 1; color: var(--accent-readable, var(--accent)); font-weight: 600; }
+@media (max-width: 899px) {
+	/* The panel ends above the bottom bar, so nothing hides under it. */
+	.mk-mobile-menu__panel { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px), print {
+	.mk-tabbar { display: none; }
 }
 
 /* Below the hand-off the header is logo + actions, and on a 320px screen
@@ -618,3 +829,5 @@ body.mk-menu-open {
 .mk-contact__form input, .mk-contact__form textarea { width: 100%; padding: 0.6em; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--foreground) 25%, transparent); }
 .mk-honeypot { position: absolute; left: -9999px; }
 @media (max-width: 767px) { .mk-contact__grid { grid-template-columns: 1fr; } }
+/* With a logo the panel's top shows the logo alone; the name is for a site without one. */
+.mk-mobile-menu__logo img ~ span { display: none; }

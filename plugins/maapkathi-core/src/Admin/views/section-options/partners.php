@@ -48,7 +48,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			);
 			foreach ( $mk_partner_layouts as $mk_layout_id => $mk_layout_label ) :
 				?>
-				<label style="margin-right:1.5em"><input type="radio" name="partners_layout" value="<?php echo esc_attr( $mk_layout_id ); ?>" <?php checked( (string) ( $settings['partners_layout'] ?? 'grid' ), $mk_layout_id ); ?> /> <?php echo esc_html( $mk_layout_label ); ?></label>
+				<label style="margin-right:1.5em"><input type="radio" name="partners_layout" value="<?php echo esc_attr( $mk_layout_id ); ?>" <?php checked( (string) ( $settings['partners_layout'] ?? 'marquee' ), $mk_layout_id ); ?> /> <?php echo esc_html( $mk_layout_label ); ?></label>
 			<?php endforeach; ?>
 			<p class="description"><?php esc_html_e( 'The scrolling band pauses when someone hovers over it, when the tab is hidden, and entirely for visitors who have asked their device to reduce motion.', 'maapkathi' ); ?></p>
 		</td>

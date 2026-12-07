@@ -118,8 +118,10 @@ final class PostTypes {
 				'slug'     => 'reel',
 				'icon'     => 'dashicons-video-alt3',
 				// page-attributes gives each reel an "Order" box, which is
-				// what Content::items() sorts by first.
-				'supports' => array( 'title', 'thumbnail', 'page-attributes' ),
+				// what Content::items() sorts by first. No "Featured image"
+				// box: the picture is the Thumbnail field in the reel's own
+				// box, so there is one place to set it.
+				'supports' => array( 'title', 'page-attributes' ),
 				'public'   => false,
 			),
 			'mk_process_step' => array(

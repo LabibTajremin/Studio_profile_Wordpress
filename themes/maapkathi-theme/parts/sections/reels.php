@@ -59,24 +59,14 @@ $mk_reels_auto = (bool) mk_setting( 'reels_autoplay', true );
 					$mk_reel_cta_url  = mk_meta( $mk_reel->ID, 'mk_reel_cta_url' );
 					$mk_reel_cta      = mk_meta( $mk_reel->ID, 'mk_reel_cta_label', __( 'Shop', 'maapkathi' ) );
 					$mk_reel_platform = \Maapkathi\Core\Video\ReelEmbed::platform_label( $mk_reel_parsed['platform'] );
-					$mk_reel_cover    = get_the_post_thumbnail(
-						$mk_reel,
-						'medium_large',
-						array(
-							'class'    => 'mk-reel__cover',
-							'alt'      => '',
-							'loading'  => 'lazy',
-							'decoding' => 'async',
-						)
-					);
+
+					// The Thumbnail from the reel's box (or the platform's still).
+					$mk_reel_cover = \Maapkathi\Core\Video\ReelEmbed::cover_url( $mk_reel->ID, $mk_reel_parsed );
 					?>
 					<li class="mk-reels__item" data-embed="<?php echo esc_url( $mk_reel_parsed['embed'] ); ?>" data-preview="<?php echo esc_url( \Maapkathi\Core\Video\ReelEmbed::preview_url( $mk_reel_parsed ) ); ?>" data-platform="<?php echo esc_attr( $mk_reel_parsed['platform'] ); ?>" data-platform-label="<?php echo esc_attr( $mk_reel_platform ); ?>" aria-roledescription="<?php esc_attr_e( 'slide', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: position, 2: total. */ __( '%1$d of %2$d', 'maapkathi' ), $mk_reel_index + 1, $mk_reels_total ) ); ?>">
 						<article class="mk-reel">
-							<?php if ( $mk_reel_cover ) : ?>
-								<?php echo $mk_reel_cover; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated <img>. ?>
-							<?php elseif ( '' !== $mk_reel_parsed['thumb'] ) : ?>
-								<?php // No cover saved yet (the fetch at save time failed): the platform's own still. ?>
-								<img class="mk-reel__cover" src="<?php echo esc_url( $mk_reel_parsed['thumb'] ); ?>" alt="" loading="lazy" decoding="async" />
+							<?php if ( '' !== $mk_reel_cover ) : ?>
+								<img class="mk-reel__cover" src="<?php echo esc_url( $mk_reel_cover ); ?>" alt="" loading="lazy" decoding="async" />
 							<?php else : ?>
 								<span class="mk-reel__cover mk-reel__cover--empty" aria-hidden="true">
 									<span class="mk-reel__platform"><?php echo esc_html( $mk_reel_platform ); ?></span>
