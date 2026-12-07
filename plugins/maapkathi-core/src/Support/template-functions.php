@@ -461,10 +461,10 @@ if ( ! function_exists( 'mk_gallery_items' ) ) {
 
 if ( ! function_exists( 'mk_section' ) ) {
 	/**
-	 * One section's title, subtitle, anchor and visibility (FR-02).
+	 * One section's title, subtitle, label, anchor and visibility (FR-02).
 	 *
 	 * @param string $id Section id from the registry.
-	 * @return array{title:string,subtitle:string,anchor:string,show_title:bool}
+	 * @return array{type:string,title:string,subtitle:string,anchor:string,show_title:bool,eyebrow:string}
 	 */
 	function mk_section( string $id ): array {
 		$registry = \Maapkathi\Core\Sections\SectionRegistry::all();
@@ -494,10 +494,10 @@ if ( ! function_exists( 'mk_section' ) ) {
 			'anchor'     => $state['anchor'],
 			'show_title' => $state['show_title'],
 			// A single "-" hides the label; empty falls back to the type's default.
-			'eyebrow'    => '-' === trim( (string) ( $state['eyebrow'] ?? '' ) )
+			'eyebrow'    => '-' === trim( $state['eyebrow'] )
 				? ''
-				: ( '' !== trim( (string) ( $state['eyebrow'] ?? '' ) )
-					? (string) $state['eyebrow']
+				: ( '' !== trim( $state['eyebrow'] )
+					? $state['eyebrow']
 					: \Maapkathi\Core\Sections\SectionRegistry::default_eyebrow( $type ) ),
 		);
 	}
