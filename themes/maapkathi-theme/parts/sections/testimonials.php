@@ -30,7 +30,8 @@ if ( ! $mk_data ) {
 <section id="<?php echo esc_attr( mk_section_anchor( $mk_id ) ); ?>" class="mk-section mk-testimonials" data-scroll-reveal>
 	<div class="mk-container">
 		<?php mk_the_section_heading( $mk_id ); ?>
-		<div class="mk-grid mk-grid--testimonials">
+		<?php // A plain grid without JavaScript; testimonials.js turns it into the auto-scrolling carousel. ?>
+		<div class="mk-grid mk-grid--testimonials" data-mk-testimonials>
 			<?php foreach ( $mk_data as $testimonial ) : ?>
 				<?php
 				$rating      = (int) mk_meta( $testimonial->ID, 'mk_rating', '0' );
@@ -39,18 +40,19 @@ if ( ! $mk_data ) {
 				$firm        = mk_meta( $testimonial->ID, 'mk_company' );
 				?>
 				<figure class="mk-card mk-card--testimonial">
-					<?php if ( $rating > 0 ) : ?>
-						<div class="mk-rating" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: star rating out of five. */ __( '%d out of 5 stars', 'maapkathi' ), $rating ) ); ?>">
-							<?php echo esc_html( str_repeat( '★', min( 5, $rating ) ) . str_repeat( '☆', max( 0, 5 - $rating ) ) ); ?>
-						</div>
-					<?php endif; ?>
-					<blockquote><?php echo esc_html( mk_meta( $testimonial->ID, 'mk_quote' ) ); ?></blockquote>
+					<?php // The client's name first, the stars under it, then the words. ?>
 					<figcaption>
 						<strong><?php echo esc_html( $author ); ?></strong>
 						<?php if ( $author_role || $firm ) : ?>
 							<span><?php echo esc_html( trim( $author_role . ( $author_role && $firm ? ', ' : '' ) . $firm ) ); ?></span>
 						<?php endif; ?>
+						<?php if ( $rating > 0 ) : ?>
+							<span class="mk-rating" role="img" aria-label="<?php echo esc_attr( sprintf( /* translators: %d: star rating out of five. */ __( '%d out of 5 stars', 'maapkathi' ), $rating ) ); ?>">
+								<?php echo esc_html( str_repeat( '★', min( 5, $rating ) ) . str_repeat( '☆', max( 0, 5 - $rating ) ) ); ?>
+							</span>
+						<?php endif; ?>
 					</figcaption>
+					<blockquote><?php echo esc_html( mk_meta( $testimonial->ID, 'mk_quote' ) ); ?></blockquote>
 				</figure>
 			<?php endforeach; ?>
 		</div>

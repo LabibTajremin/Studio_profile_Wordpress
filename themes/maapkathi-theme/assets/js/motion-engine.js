@@ -534,8 +534,35 @@
 		);
 	}
 
+	/**
+	 * FAQ: opening one answer closes the others. Browsers that know
+	 * <details name> already do this; this covers the ones that do not.
+	 */
+	function initAccordions() {
+		document.addEventListener(
+			'toggle',
+			function ( event ) {
+				var item = event.target;
+				if ( ! item || ! item.matches || ! item.matches( 'details.mk-accordion__item' ) || ! item.open ) {
+					return;
+				}
+				var group = item.closest( '.mk-accordion' );
+				if ( ! group ) {
+					return;
+				}
+				Array.prototype.forEach.call( group.querySelectorAll( 'details.mk-accordion__item[open]' ), function ( other ) {
+					if ( other !== item ) {
+						other.open = false;
+					}
+				} );
+			},
+			true
+		);
+	}
+
 	function boot() {
 		initExternalLinks();
+		initAccordions();
 		initScrollReveal();
 		initHeroCarousel();
 		initHeroEmbeds();

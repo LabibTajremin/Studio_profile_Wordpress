@@ -67,6 +67,7 @@ final class Migrations {
 			'1.1.0' => array( self::class, 'migrate_1_1_0' ),
 			'1.1.1' => array( self::class, 'migrate_1_1_1' ),
 			'1.2.0' => array( self::class, 'migrate_1_2_0' ),
+			'1.2.1' => array( self::class, 'migrate_1_2_1' ),
 		);
 	}
 
@@ -276,6 +277,56 @@ final class Migrations {
 
 		if ( false === get_option( self::DEMO_REEL_OPTION, false ) ) {
 			update_option( self::DEMO_REEL_OPTION, 'pending', false );
+		}
+	}
+
+	/**
+	 * Reels moves up from below the call to action, the Partners band scrolls (it can be switched back to a still grid
+	 * on the Homepage screen), and each reel's picture moves from the
+	 * sidebar's "Featured image" box to the Thumbnail field in the reel's
+	 * own box, the one place it is set now. Nothing is deleted: the
+	 * featured image stays as it was.
+	 */
+	private static function migrate_1_2_1(): void {
+		// A layout saved while Reels was still appended at the very end
+		// (below the closing call to action, where nobody sees it) gets
+		// the Reels section moved straight after Featured work, where it
+		// was designed to sit. A Reels row the admin placed anywhere
+		// above the call to action is left where it is.
+		$stored = get_option( SectionLayout::OPTION, null );
+		if ( is_array( $stored ) ) {
+			$stored = array_values( $stored );
+			$types  = array_map( static fn( $row ) => is_array( $row ) ? (string) ( $row['type'] ?? '' ) : '', $stored );
+			$reels  = array_search( 'reels', $types, true );
+			$cta    = array_search( 'cta', $types, true );
+			if ( false !== $reels && false !== $cta && $reels > $cta ) {
+				$row = $stored[ $reels ];
+				array_splice( $stored, $reels, 1 );
+				$types = array_map( static fn( $item ) => is_array( $item ) ? (string) ( $item['type'] ?? '' ) : '', $stored );
+				$at    = array_search( 'projects', $types, true );
+				$at    = false === $at ? (int) array_search( 'cta', $types, true ) : (int) $at + 1;
+				array_splice( $stored, $at, 0, array( $row ) );
+				update_option( SectionLayout::OPTION, SectionLayout::sanitize( $stored ) );
+			}
+		}
+
+		$settings = get_option( 'mk_site_settings', false );
+		if ( is_array( $settings ) ) {
+			$settings['partners_layout'] = 'marquee';
+			update_option( 'mk_site_settings', $settings );
+		}
+
+		global $wpdb;
+		// Direct query: migrations run before post types are registered.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off migration.
+		$rows = $wpdb->get_results(
+			"SELECT p.ID AS post_id, m.meta_value AS thumb FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id' WHERE p.post_type = 'mk_reel'"
+		);
+		foreach ( (array) $rows as $row ) {
+			$post_id = (int) $row->post_id;
+			if ( (int) $row->thumb > 0 && ! (int) get_post_meta( $post_id, 'mk_reel_cover', true ) ) {
+				update_post_meta( $post_id, 'mk_reel_cover', (int) $row->thumb );
+			}
 		}
 	}
 

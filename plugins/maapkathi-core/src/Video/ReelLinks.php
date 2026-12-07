@@ -83,7 +83,7 @@ final class ReelLinks {
 		}
 
 		$parsed = ReelEmbed::parse( $url );
-		if ( null === $parsed || has_post_thumbnail( $post_id ) ) {
+		if ( null === $parsed || '' !== ReelEmbed::cover_url( $post_id, array( 'thumb' => '' ) ) ) {
 			return;
 		}
 
@@ -100,7 +100,7 @@ final class ReelLinks {
 
 		$attachment_id = media_sideload_image( $thumb, $post_id, get_the_title( $post_id ), 'id' );
 		if ( is_int( $attachment_id ) && $attachment_id > 0 ) {
-			set_post_thumbnail( $post_id, $attachment_id );
+			update_post_meta( $post_id, 'mk_reel_cover', $attachment_id );
 		}
 	}
 
@@ -212,7 +212,7 @@ final class ReelLinks {
 		$steps = array(
 			sprintf(
 				/* translators: %s: "Add New Reel" link. */
-				__( '%s: paste the video link (Facebook, Instagram, TikTok, YouTube or Vimeo), set a cover with "Featured image", and optionally a label, price and button.', 'maapkathi' ),
+				__( '%s: paste the video link (Facebook, Instagram, TikTok, YouTube or Vimeo), choose its Thumbnail (cover picture), and optionally a label, price and button.', 'maapkathi' ),
 				'<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . self::POST_TYPE ) ) . '">' . esc_html__( 'Add a reel', 'maapkathi' ) . '</a>'
 			),
 			sprintf(

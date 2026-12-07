@@ -9,12 +9,16 @@
  * card plays the video in a dialog, inside the page.
  *
  * Video autoplay (on unless switched off on the Homepage screen): the
- * middle reel plays its video silently inside the card. Only one player
- * exists at a time, it is created only once the page has finished
- * loading and the section is on screen, and it is removed again when the
- * section scrolls away, the carousel is paused, or the dialog opens, so
- * the page's speed is not paid for reels nobody is looking at. Never with
- * reduced motion.
+ * middle reel plays its video silently inside the card, then the
+ * carousel moves on and the next one plays: scroll, play, scroll, play.
+ * The next reel's player is started a few seconds before the move,
+ * hidden behind its cover, so it is already playing when it reaches the
+ * middle instead of loading then. At most two players exist at a time,
+ * only once the page has finished loading and the section is on screen;
+ * they are removed again when the section scrolls away, the carousel is
+ * paused, or the dialog opens, so the page's speed is not paid for reels
+ * nobody is looking at. Never with reduced motion. Cards that are not
+ * playing always show their thumbnail.
  */
 ( function () {
 	'use strict';
@@ -26,6 +30,8 @@
 	// Wait for the slide to settle before starting its player, so swiping
 	// quickly past several reels does not load a player for each.
 	var SETTLE_MS = 650;
+	// How long before the move the next reel's player starts loading.
+	var PRELOAD_MS = 3500;
 
 	var pageLoaded = document.readyState === 'complete';
 	window.addEventListener( 'load', function () {
@@ -59,6 +65,8 @@
 		var playing = ! reduceMotion() && count > 1;
 		var hovering = false;
 		var timer = null;
+		var preloadTimer = null;
+		var preloadIndex = -1;
 		var dots = [];
 		var videos = '1' === root.getAttribute( 'data-autoplay' ) && ! reduceMotion();
 		var inView = false;
@@ -159,32 +167,44 @@
 
 		function go( i ) {
 			active = ( i + count ) % count;
+			preloadIndex = -1;
 			layout();
 			schedulePreview();
 		}
 
-		/* ---- Silent player in the centre card ---------------------------- */
+		/* ---- Silent players: the centre card, and the next one ----------- */
 
-		function stopPreview() {
+		function canPlay() {
+			return videos && inView && pageLoaded && ! userPaused && ! document.hidden && ! ( dialog && dialog.open );
+		}
+
+		function playerOf( i ) {
+			return items[ i ] ? items[ i ].querySelector( '.mk-reel__live' ) : null;
+		}
+
+		// Removes every player except those of the given cards.
+		function keepPlayers( keep ) {
 			Array.prototype.forEach.call( root.querySelectorAll( '.mk-reel__live' ), function ( el ) {
-				el.parentNode.removeChild( el );
+				var owner = items.indexOf( el.closest( '.mk-reels__item' ) );
+				if ( keep.indexOf( owner ) === -1 ) {
+					el.parentNode.removeChild( el );
+				}
 			} );
 		}
 
-		function startPreview() {
-			var item = items[ active ];
+		function stopPreview() {
+			keepPlayers( [] );
+		}
+
+		function makePlayer( i ) {
+			var item = items[ i ];
 			var src = item && item.getAttribute( 'data-preview' );
 			var reel = item && item.querySelector( '.mk-reel' );
 
-			if ( ! videos || ! inView || ! pageLoaded || userPaused || document.hidden || ( dialog && dialog.open ) || ! src || ! reel ) {
-				stopPreview();
-				return;
-			}
-			if ( reel.querySelector( '.mk-reel__live' ) ) {
+			if ( ! src || ! reel || playerOf( i ) ) {
 				return;
 			}
 
-			stopPreview();
 			var iframe = document.createElement( 'iframe' );
 			iframe.className = 'mk-reel__live';
 			iframe.src = src;
@@ -197,8 +217,19 @@
 				iframe.classList.add( 'is-loaded' );
 			} );
 			// Above the cover, below the scrim, the tap target and the text.
+			// Until its card is in the middle it stays invisible, so the
+			// card keeps showing its thumbnail.
 			var cover = reel.querySelector( '.mk-reel__cover' );
 			reel.insertBefore( iframe, cover ? cover.nextSibling : reel.firstChild );
+		}
+
+		function startPreview() {
+			if ( ! canPlay() ) {
+				stopPreview();
+				return;
+			}
+			keepPlayers( [ active, preloadIndex ] );
+			makePlayer( active );
 		}
 
 		function schedulePreview() {
@@ -206,18 +237,53 @@
 				return;
 			}
 			window.clearTimeout( settle );
-			stopPreviewUnlessActive();
-			settle = window.setTimeout( startPreview, SETTLE_MS );
+			if ( ! canPlay() ) {
+				stopPreview();
+				return;
+			}
+			keepPlayers( [ active, preloadIndex ] );
+			// Already playing (it was started ahead of the move): nothing
+			// to wait for. Otherwise wait for the slide to settle, so a
+			// quick swipe past several reels loads none of them.
+			if ( ! playerOf( active ) ) {
+				settle = window.setTimeout( startPreview, SETTLE_MS );
+			}
 		}
 
-		function stopPreviewUnlessActive() {
-			var keep = items[ active ] && items[ active ].querySelector( '.mk-reel__live' );
-			Array.prototype.forEach.call( root.querySelectorAll( '.mk-reel__live' ), function ( el ) {
-				if ( el !== keep ) {
-					el.parentNode.removeChild( el );
-				}
-			} );
+		// Starts the next reel's player ahead of the move.
+		function preloadNext() {
+			if ( ! canPlay() || count < 2 ) {
+				return;
+			}
+			preloadIndex = ( active + 1 ) % count;
+			makePlayer( preloadIndex );
 		}
+
+		// A missing or broken thumbnail shows the plain branded cover
+		// instead of a black card.
+		items.forEach( function ( item ) {
+			var img = item.querySelector( 'img.mk-reel__cover' );
+			if ( ! img ) {
+				return;
+			}
+			var fail = function () {
+				var empty = document.createElement( 'span' );
+				empty.className = 'mk-reel__cover mk-reel__cover--empty';
+				empty.setAttribute( 'aria-hidden', 'true' );
+				var label = document.createElement( 'span' );
+				label.className = 'mk-reel__platform';
+				label.textContent = item.getAttribute( 'data-platform-label' ) || '';
+				empty.appendChild( label );
+				if ( img.parentNode ) {
+					img.parentNode.replaceChild( empty, img );
+				}
+			};
+			if ( img.complete && 0 === img.naturalWidth && img.getAttribute( 'src' ) ) {
+				fail();
+			} else {
+				img.addEventListener( 'error', fail );
+			}
+		} );
 
 		if ( videos ) {
 			if ( 'IntersectionObserver' in window ) {
@@ -237,15 +303,32 @@
 			document.addEventListener( 'visibilitychange', schedulePreview );
 		}
 
-		function tick() {
-			if ( playing && ! hovering && ! document.hidden && ! ( dialog && dialog.open ) ) {
-				go( active + 1 );
+		// Scroll, play, scroll, play: each move waits its full time, then
+		// the next reel (already playing behind its cover) slides in.
+		function advance() {
+			if ( ! playing ) {
+				return;
 			}
+			if ( hovering || document.hidden || ( dialog && dialog.open ) ) {
+				timer = window.setTimeout( advance, 1500 );
+				return;
+			}
+			go( active + 1 );
+			restart();
 		}
 
 		function restart() {
-			window.clearInterval( timer );
-			timer = playing ? window.setInterval( tick, videos ? VIDEO_MS : AUTOPLAY_MS ) : null;
+			window.clearTimeout( timer );
+			window.clearTimeout( preloadTimer );
+			timer = null;
+			if ( ! playing ) {
+				return;
+			}
+			var wait = videos ? VIDEO_MS : AUTOPLAY_MS;
+			timer = window.setTimeout( advance, wait );
+			if ( videos ) {
+				preloadTimer = window.setTimeout( preloadNext, Math.max( 0, wait - PRELOAD_MS ) );
+			}
 		}
 
 		function syncToggle() {
@@ -362,16 +445,27 @@
 			}
 		} );
 
-		// Pause while the pointer or focus is on the carousel, so a reel
-		// does not slide away from under someone reading it.
-		track.addEventListener( 'mouseenter', function () {
-			hovering = true;
+		// Pause while a mouse pointer or keyboard focus is on the
+		// carousel, so a reel does not slide away from under someone
+		// reading it. Touch does not count: after a tap on a phone the
+		// tapped button keeps focus, and the carousel used to stop there
+		// for good.
+		track.addEventListener( 'pointerenter', function ( event ) {
+			hovering = 'mouse' === event.pointerType;
 		} );
-		track.addEventListener( 'mouseleave', function () {
+		track.addEventListener( 'pointerleave', function () {
 			hovering = false;
 		} );
-		root.addEventListener( 'focusin', function () {
-			hovering = true;
+		root.addEventListener( 'focusin', function ( event ) {
+			var visible = false;
+			try {
+				visible = event.target.matches( ':focus-visible' );
+			} catch ( e ) {
+				visible = false;
+			}
+			if ( visible ) {
+				hovering = true;
+			}
 		} );
 		root.addEventListener( 'focusout', function () {
 			hovering = false;

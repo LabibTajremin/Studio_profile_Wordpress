@@ -120,7 +120,7 @@ final class SectionOptions {
 			'clients_show_name'   => $flag,
 			// Our Partners (FR-10).
 			'partners_source'     => $choice( array( 'partners', 'clients', 'both' ), 'partners' ),
-			'partners_layout'     => $choice( array( 'grid', 'marquee' ), 'grid' ),
+			'partners_layout'     => $choice( array( 'grid', 'marquee' ), 'marquee' ),
 			'partners_per_row'    => $range( 2, 6 ),
 			'partners_max_logo_h' => $range( 24, 160 ),
 			'partners_speed'      => $range( 10, 120 ),

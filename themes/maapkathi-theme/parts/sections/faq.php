@@ -32,7 +32,8 @@ if ( ! $mk_data ) {
 		<?php mk_the_section_heading( $mk_id ); ?>
 		<div class="mk-accordion">
 			<?php foreach ( $mk_data as $faq ) : ?>
-				<details class="mk-accordion__item">
+				<?php // Same name on every item: opening one closes the others (motion-engine.js does the same where the browser does not). ?>
+				<details class="mk-accordion__item" name="<?php echo esc_attr( 'mk-faq-' . sanitize_html_class( $mk_id ) ); ?>">
 					<summary><?php echo esc_html( $faq['question'] ); ?></summary>
 					<div class="mk-accordion__body"><?php echo esc_html( $faq['answer'] ); ?></div>
 				</details>

@@ -120,6 +120,11 @@ add_action(
 			wp_enqueue_script( 'maapkathi-reels', mk_asset_url( '/assets/js/reels.js' ), array(), mk_asset_version( '/assets/js/reels.js' ), true );
 		}
 
+		// The testimonials carousel only ships where testimonials render.
+		if ( is_front_page() && mk_theme_section_type_enabled( 'testimonials' ) ) {
+			wp_enqueue_script( 'maapkathi-testimonials', mk_asset_url( '/assets/js/testimonials.js' ), array(), mk_asset_version( '/assets/js/testimonials.js' ), true );
+		}
+
 		// The marquee script only exists to pause the band in a hidden tab,
 		// so it is pointless anywhere the band is not a marquee.
 		if ( mk_theme_has_partner_marquee() ) {
@@ -856,7 +861,7 @@ function mk_theme_has_partner_marquee(): bool {
 		return false;
 	}
 
-	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
+	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'marquee' ) ) {
 		return false;
 	}
 
