@@ -45,7 +45,137 @@ final class Menu {
 	 */
 	public function register_hooks(): void {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		// After every content type has added its own entry.
+		add_action( 'admin_menu', array( $this, 'order_menu' ), 999 );
+		add_action( 'admin_head', array( $this, 'print_menu_styles' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * The Maapkathi menu, in groups, top to bottom. Every screen has one
+	 * job and every setting one screen:
+	 *
+	 * - Site: what the site looks like and shows — the homepage and its
+	 *   sections (with each section's own options), the hero, the global
+	 *   look (colours, fonts, header, motion) and the footer.
+	 * - Content: the items the sections and pages list.
+	 * - Text: wording that is not part of an item.
+	 * - Inbox: what visitors and editors send in.
+	 * - Admin: studio details, contact, map, SEO, behaviour; people.
+	 *
+	 * Anything not listed (a content type added later) joins the end of
+	 * Content, so nothing ever drops out of the menu.
+	 *
+	 * @return array<string,array{label:string,items:array<int,string>}>
+	 */
+	public static function menu_groups(): array {
+		return array(
+			'site'    => array(
+				'label' => __( 'Site', 'maapkathi' ),
+				'items' => array( 'maapkathi-homepage', 'maapkathi-hero', 'maapkathi-appearance', 'maapkathi-footer' ),
+			),
+			'content' => array(
+				'label' => __( 'Content', 'maapkathi' ),
+				'items' => array(
+					'edit.php?post_type=mk_project',
+					'edit.php?post_type=mk_reel',
+					'edit.php?post_type=mk_service',
+					'edit.php?post_type=mk_process_step',
+					'edit.php?post_type=mk_member',
+					'edit.php?post_type=mk_testimonial',
+					'edit.php?post_type=mk_client',
+					'edit.php?post_type=mk_partner',
+					'edit.php?post_type=mk_award',
+					'edit.php?post_type=mk_value',
+					'edit.php?post_type=mk_stat',
+					'edit.php?post_type=mk_faq',
+					'edit.php',
+				),
+			),
+			'text'    => array(
+				'label' => __( 'Text', 'maapkathi' ),
+				'items' => array( 'maapkathi-sections', 'maapkathi-site-text' ),
+			),
+			'inbox'   => array(
+				'label' => __( 'Inbox', 'maapkathi' ),
+				'items' => array( 'maapkathi-inquiries', 'maapkathi-approvals' ),
+			),
+			'admin'   => array(
+				'label' => __( 'Admin', 'maapkathi' ),
+				'items' => array( 'maapkathi-settings', 'maapkathi-users', 'profile.php' ),
+			),
+		);
+	}
+
+	/**
+	 * Puts the Maapkathi submenu in the order of menu_groups(), with a
+	 * small heading over each group. A heading is only added above a group
+	 * the current user can see at least one entry of.
+	 *
+	 * @return void
+	 */
+	public function order_menu(): void {
+		global $submenu;
+
+		if ( empty( $submenu['maapkathi'] ) || ! is_array( $submenu['maapkathi'] ) ) {
+			return;
+		}
+
+		$by_slug = array();
+		foreach ( $submenu['maapkathi'] as $entry ) {
+			$by_slug[ (string) $entry[2] ] = $entry;
+		}
+
+		$ordered = array();
+		if ( isset( $by_slug['maapkathi'] ) ) {
+			$ordered[] = $by_slug['maapkathi'];
+			unset( $by_slug['maapkathi'] );
+		}
+
+		$groups = self::menu_groups();
+		foreach ( $groups as $key => $group ) {
+			$items = array();
+			foreach ( $group['items'] as $slug ) {
+				if ( isset( $by_slug[ $slug ] ) ) {
+					$items[] = $by_slug[ $slug ];
+					unset( $by_slug[ $slug ] );
+				}
+			}
+			// Content types the list does not know about yet.
+			if ( 'content' === $key ) {
+				foreach ( $by_slug as $slug => $entry ) {
+					if ( str_starts_with( $slug, 'edit.php' ) ) {
+						$items[] = $entry;
+						unset( $by_slug[ $slug ] );
+					}
+				}
+			}
+			if ( $items ) {
+				$ordered[] = array( $group['label'], 'read', '#mk-menu-group-' . $key, $group['label'] );
+				$ordered   = array_merge( $ordered, $items );
+			}
+		}
+
+		// Anything else keeps its place at the end rather than vanishing.
+		foreach ( $by_slug as $entry ) {
+			$ordered[] = $entry;
+		}
+
+		$submenu['maapkathi'] = $ordered; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reordering our own submenu is the point.
+	}
+
+	/**
+	 * Styles the group headings in the Maapkathi submenu. Printed on every
+	 * admin page, because the menu is on every admin page.
+	 *
+	 * @return void
+	 */
+	public function print_menu_styles(): void {
+		echo '<style id="mk-menu-groups">'
+			. '#toplevel_page_maapkathi .wp-submenu a[href^="#mk-menu-group-"]{pointer-events:none;cursor:default;margin-top:.55em;padding-top:.35em;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.55;box-shadow:none}'
+			. '#toplevel_page_maapkathi .wp-submenu li:has(> a[href^="#mk-menu-group-"]){border-top:1px solid rgba(255,255,255,.08)}'
+			. '#toplevel_page_maapkathi .wp-submenu a[href^="#mk-menu-group-"]:focus{box-shadow:none}'
+			. '</style>';
 	}
 
 	/**
@@ -102,7 +232,7 @@ final class Menu {
 		add_submenu_page( 'maapkathi', __( 'Users', 'maapkathi' ), __( 'Users', 'maapkathi' ), Roles::CAP_MANAGE_USERS, 'maapkathi-users', array( $this, 'render_users' ) );
 
 		// #14 Appearance.
-		add_submenu_page( 'maapkathi', __( 'Appearance', 'maapkathi' ), __( 'Appearance', 'maapkathi' ), Roles::CAP_MANAGE_APPEARANCE, 'maapkathi-appearance', array( $this, 'render_appearance' ) );
+		add_submenu_page( 'maapkathi', __( 'Design', 'maapkathi' ), __( 'Design', 'maapkathi' ), Roles::CAP_MANAGE_APPEARANCE, 'maapkathi-appearance', array( $this, 'render_appearance' ) );
 
 		// Headings of the inner pages (the homepage's are on Homepage).
 		add_submenu_page( 'maapkathi', __( 'Page headings', 'maapkathi' ), __( 'Page headings', 'maapkathi' ), Roles::CAP_MANAGE_SETTINGS, 'maapkathi-sections', array( $this, 'render_sections' ) );
@@ -344,7 +474,9 @@ final class Menu {
 
 		if ( isset( $_POST['mk_appearance_nonce'] ) && check_admin_referer( 'mk_save_appearance', 'mk_appearance_nonce' ) ) {
 			$raw = wp_unslash( $_POST['mk_theme_settings'] ?? array() );
-			$raw = is_array( $raw ) ? $raw : array();
+			// Over the saved values, so settings edited on another screen
+			// (the Services and values icons, on Homepage) are kept.
+			$raw = array_merge( ThemeSettings::get(), is_array( $raw ) ? $raw : array() );
 
 			// FR-01.6: a hex that will not parse is reported inline and the
 			// previously saved value is put back, so a typo cannot quietly

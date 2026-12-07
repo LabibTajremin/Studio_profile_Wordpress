@@ -3,8 +3,9 @@
  * Homepage section: reels.
  *
  * A cover-flow carousel of short videos from Facebook, Instagram, TikTok,
- * YouTube or Vimeo. Each card shows its cover; tapping the centre card
- * plays the video in a dialog, tapping a side card brings it to the
+ * YouTube or Vimeo. Each card shows its cover, and the centre card plays
+ * its video silently inside the card (unless switched off); tapping the
+ * centre card plays the video with sound in a dialog, tapping a side card brings it to the
  * centre. Without JavaScript the cards are a plain horizontally scrolling
  * row, and each card links straight to the video on its platform.
  *
@@ -35,12 +36,14 @@ $mk_reels_dom   = 'mk-reels-' . sanitize_html_class( $mk_id );
 $mk_reels_note  = function_exists( 'mk_text' ) ? mk_text( 'home_reels_footnote' ) : '';
 $mk_reels_total = count( $mk_reels );
 $mk_reels_label = mk_section( $mk_id )['title'];
+// On unless switched off on the Homepage screen (Reels → Edit text and options).
+$mk_reels_auto = (bool) mk_setting( 'reels_autoplay', true );
 ?>
 <section id="<?php echo esc_attr( mk_section_anchor( $mk_id ) ); ?>" class="mk-section mk-reels-section" data-scroll-reveal>
 	<div class="mk-container">
 		<?php mk_the_section_heading( $mk_id ); ?>
 
-		<div class="mk-reels" id="<?php echo esc_attr( $mk_reels_dom ); ?>" data-mk-reels aria-roledescription="<?php esc_attr_e( 'carousel', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( '' !== trim( $mk_reels_label ) ? $mk_reels_label : __( 'Reels', 'maapkathi' ) ); ?>" tabindex="-1">
+		<div class="mk-reels" id="<?php echo esc_attr( $mk_reels_dom ); ?>" data-mk-reels data-autoplay="<?php echo $mk_reels_auto ? '1' : '0'; ?>" aria-roledescription="<?php esc_attr_e( 'carousel', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( '' !== trim( $mk_reels_label ) ? $mk_reels_label : __( 'Reels', 'maapkathi' ) ); ?>" tabindex="-1">
 			<ul class="mk-reels__track">
 				<?php foreach ( $mk_reels as $mk_reel_index => $mk_reel ) : ?>
 					<?php
@@ -67,7 +70,7 @@ $mk_reels_label = mk_section( $mk_id )['title'];
 						)
 					);
 					?>
-					<li class="mk-reels__item" data-embed="<?php echo esc_url( $mk_reel_parsed['embed'] ); ?>" data-platform="<?php echo esc_attr( $mk_reel_parsed['platform'] ); ?>" aria-roledescription="<?php esc_attr_e( 'slide', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: position, 2: total. */ __( '%1$d of %2$d', 'maapkathi' ), $mk_reel_index + 1, $mk_reels_total ) ); ?>">
+					<li class="mk-reels__item" data-embed="<?php echo esc_url( $mk_reel_parsed['embed'] ); ?>" data-preview="<?php echo esc_url( \Maapkathi\Core\Video\ReelEmbed::preview_url( $mk_reel_parsed ) ); ?>" data-platform="<?php echo esc_attr( $mk_reel_parsed['platform'] ); ?>" data-platform-label="<?php echo esc_attr( $mk_reel_platform ); ?>" aria-roledescription="<?php esc_attr_e( 'slide', 'maapkathi' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: position, 2: total. */ __( '%1$d of %2$d', 'maapkathi' ), $mk_reel_index + 1, $mk_reels_total ) ); ?>">
 						<article class="mk-reel">
 							<?php if ( $mk_reel_cover ) : ?>
 								<?php echo $mk_reel_cover; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated <img>. ?>
@@ -144,6 +147,11 @@ $mk_reels_label = mk_section( $mk_id )['title'];
 					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
 				</button>
 				<div class="mk-reels__frame" data-reels-frame></div>
+				<?php // Filled in by reels.js with the open reel's own link; always a new tab, so the site stays open. ?>
+				<a class="mk-reels__external" data-reels-external href="#" target="_blank" rel="noopener noreferrer" data-label="<?php /* translators: %s: platform name, e.g. Facebook. */ esc_attr_e( 'Watch more on %s', 'maapkathi' ); ?>">
+					<span data-reels-external-text></span>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" /></svg>
+				</a>
 			</dialog>
 		</div>
 

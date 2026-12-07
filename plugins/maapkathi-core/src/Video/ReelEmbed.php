@@ -94,6 +94,36 @@ final class ReelEmbed {
 	}
 
 	/**
+	 * A silent, looping player for the reel playing inside its card on
+	 * the homepage, or '' where the platform cannot do that.
+	 *
+	 * Browsers only start a video by themselves when it is muted, so every
+	 * URL here asks for muted autoplay and, where the platform allows it,
+	 * no controls (the card is the control: tapping it opens the full
+	 * player with sound). Instagram's embed cannot autoplay at all, so an
+	 * Instagram reel keeps its cover.
+	 *
+	 * @param array{platform:string,id:string,embed:string,thumb:string} $parsed Result of parse().
+	 * @return string
+	 */
+	public static function preview_url( array $parsed ): string {
+		$id = rawurlencode( $parsed['id'] );
+
+		switch ( $parsed['platform'] ) {
+			case 'youtube':
+				return 'https://www.youtube-nocookie.com/embed/' . $id . '?autoplay=1&mute=1&loop=1&playlist=' . $id . '&controls=0&playsinline=1&rel=0&modestbranding=1&disablekb=1&iv_load_policy=3';
+			case 'vimeo':
+				return 'https://player.vimeo.com/video/' . $id . '?autoplay=1&muted=1&loop=1&playsinline=1&title=0&byline=0&portrait=0&dnt=1';
+			case 'tiktok':
+				return 'https://www.tiktok.com/player/v1/' . $id . '?autoplay=1&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&description=0&music_info=0&rel=0';
+			case 'facebook':
+				return str_replace( '&autoplay=true&allowfullscreen=true', '&autoplay=true&mute=1', $parsed['embed'] );
+			default:
+				return '';
+		}
+	}
+
+	/**
 	 * Whether a link is a TikTok short link (vm./vt.tiktok.com, tiktok.com/t/…),
 	 * which carries no video id and has to be followed once to get one.
 	 *

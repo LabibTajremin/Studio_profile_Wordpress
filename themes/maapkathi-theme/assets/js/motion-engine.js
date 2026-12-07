@@ -496,7 +496,46 @@
 		} );
 	}
 
+	/**
+	 * Every link that leaves the site opens in a new tab, wherever it is
+	 * (menus, footer, social icons, buttons, text written in the editor),
+	 * so a visitor following one still has the site open behind it. Set
+	 * at the moment of the click, so it also covers links added later.
+	 * Links the site itself serves, mailto:/tel: and downloads are left
+	 * alone, as is anything already given a target.
+	 */
+	function initExternalLinks() {
+		document.addEventListener(
+			'click',
+			function ( event ) {
+				var link = event.target && event.target.closest ? event.target.closest( 'a[href]' ) : null;
+				if ( ! link || link.hasAttribute( 'target' ) || link.hasAttribute( 'download' ) ) {
+					return;
+				}
+				var url;
+				try {
+					url = new URL( link.href, window.location.href );
+				} catch ( e ) {
+					return;
+				}
+				if ( ( 'http:' !== url.protocol && 'https:' !== url.protocol ) || url.host === window.location.host ) {
+					return;
+				}
+				link.target = '_blank';
+				var rel = ( link.getAttribute( 'rel' ) || '' ).split( /\s+/ );
+				[ 'noopener', 'noreferrer' ].forEach( function ( word ) {
+					if ( rel.indexOf( word ) === -1 ) {
+						rel.push( word );
+					}
+				} );
+				link.setAttribute( 'rel', rel.join( ' ' ).trim() );
+			},
+			true
+		);
+	}
+
 	function boot() {
+		initExternalLinks();
 		initScrollReveal();
 		initHeroCarousel();
 		initHeroEmbeds();

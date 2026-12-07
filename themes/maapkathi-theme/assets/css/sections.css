@@ -172,7 +172,7 @@
 }
 .mk-hero__headline {
 	font-family: var(--font-hero);
-	font-size: clamp(2.2rem, 6.5vw, 4.5rem);
+	font-size: clamp(calc(2.2rem - 2px), calc(6.5vw - 2px), calc(4.5rem - 2px));
 	line-height: 1.05;
 	margin: 0;
 	color: #fff;
@@ -184,6 +184,20 @@
 	margin: 0;
 	opacity: 0.92;
 }
+
+/* Text position (Hero screen → Text position). The copy keeps the
+   centre's padding and width rules; these only move it and set its
+   alignment. Top positions clear the overlaid site header; bottom ones
+   clear the slide dots. */
+.mk-hero[class*="mk-hero--text-top"] .mk-hero__copy { align-self: start; padding-top: clamp(6.5rem, 14vh, 9rem); }
+.mk-hero[class*="mk-hero--text-bottom"] .mk-hero__copy { align-self: end; padding-bottom: clamp(3.5rem, 8vh, 5rem); }
+.mk-hero[class*="-left"] .mk-hero__copy,
+.mk-hero[class*="-right"] .mk-hero__copy {
+	max-width: min(640px, 88vw);
+	margin-inline: clamp(0.25rem, 4vw, 3rem);
+}
+.mk-hero[class*="-left"] .mk-hero__copy { justify-self: start; text-align: left; align-items: flex-start; }
+.mk-hero[class*="-right"] .mk-hero__copy { justify-self: end; text-align: right; align-items: flex-end; }
 
 /* Hero style variants removed: the hero is always full-bleed, full viewport.
    Any uploaded image/GIF/video fills it via object-fit: cover (see .mk-hero__media). */
@@ -1310,6 +1324,20 @@
 	text-transform: uppercase;
 	opacity: 0.85;
 }
+/* The centre reel's silent player, laid over its cover (reels.js). It
+   only shows once it has loaded, so the cover never flashes black, and
+   it takes no taps: the card underneath opens the player with sound. */
+.mk-reel__live {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.6s ease;
+}
+.mk-reel__live.is-loaded { opacity: 1; }
 /* Bottom scrim so the white text reads over any cover. */
 .mk-reel::after {
 	content: "";
@@ -1558,14 +1586,14 @@
 	backdrop-filter: blur(4px);
 }
 .mk-reels__frame {
-	width: min(92vw, calc(88vh * 9 / 16));
+	width: min(92vw, calc(80vh * 9 / 16));
 	aspect-ratio: 9 / 16;
 	border-radius: 16px;
 	overflow: hidden;
 	background: #000;
 }
 /* Instagram's embed adds its own header and caption, so it needs room. */
-.mk-reels__frame[data-platform="instagram"] { aspect-ratio: 9 / 18; width: min(92vw, calc(88vh * 9 / 18)); background: #fff; }
+.mk-reels__frame[data-platform="instagram"] { aspect-ratio: 9 / 18; width: min(92vw, calc(80vh * 9 / 18)); background: #fff; }
 .mk-reels__frame iframe {
 	display: block;
 	width: 100%;
@@ -1587,6 +1615,24 @@
 	background: rgb(255 255 255 / 0.15);
 	cursor: pointer;
 }
+/* The way out to the platform, under the player; opens a new tab. */
+.mk-reels__external {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.4rem;
+	margin: 0.75rem auto 0;
+	width: max-content;
+	padding: 0.55rem 1.1rem;
+	border-radius: 999px;
+	color: #fff;
+	background: rgb(255 255 255 / 0.15);
+	font-size: 0.9rem;
+	text-decoration: none;
+}
+.mk-reels__external:hover,
+.mk-reels__external:focus-visible { background: rgb(255 255 255 / 0.28); }
+.mk-reels__external svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mk-reels__close svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 @media (max-width: 640px) {
 	.mk-reels { --reel-w: min(62vw, 250px); }

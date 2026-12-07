@@ -7,11 +7,30 @@
  * behind it, autoplay with a pause button, arrows, dots, swipe and arrow
  * keys. Tapping a side card brings it to the middle; tapping the middle
  * card plays the video in a dialog, inside the page.
+ *
+ * Video autoplay (on unless switched off on the Homepage screen): the
+ * middle reel plays its video silently inside the card. Only one player
+ * exists at a time, it is created only once the page has finished
+ * loading and the section is on screen, and it is removed again when the
+ * section scrolls away, the carousel is paused, or the dialog opens, so
+ * the page's speed is not paid for reels nobody is looking at. Never with
+ * reduced motion.
  */
 ( function () {
 	'use strict';
 
 	var AUTOPLAY_MS = 4500;
+	// With the video playing in the card, each reel gets long enough to
+	// actually be watched before the carousel moves on.
+	var VIDEO_MS = 12000;
+	// Wait for the slide to settle before starting its player, so swiping
+	// quickly past several reels does not load a player for each.
+	var SETTLE_MS = 650;
+
+	var pageLoaded = document.readyState === 'complete';
+	window.addEventListener( 'load', function () {
+		pageLoaded = true;
+	} );
 
 	// How far each step out from the centre sits, as a fraction of the
 	// card's width, and how much it shrinks. Index = distance from centre.
@@ -41,6 +60,12 @@
 		var hovering = false;
 		var timer = null;
 		var dots = [];
+		var videos = '1' === root.getAttribute( 'data-autoplay' ) && ! reduceMotion();
+		var inView = false;
+		var settle = null;
+		// The pause button stops the video too; a single reel (no
+		// carousel to run) still plays.
+		var userPaused = false;
 
 		root.classList.add( 'is-coverflow' );
 
@@ -135,6 +160,81 @@
 		function go( i ) {
 			active = ( i + count ) % count;
 			layout();
+			schedulePreview();
+		}
+
+		/* ---- Silent player in the centre card ---------------------------- */
+
+		function stopPreview() {
+			Array.prototype.forEach.call( root.querySelectorAll( '.mk-reel__live' ), function ( el ) {
+				el.parentNode.removeChild( el );
+			} );
+		}
+
+		function startPreview() {
+			var item = items[ active ];
+			var src = item && item.getAttribute( 'data-preview' );
+			var reel = item && item.querySelector( '.mk-reel' );
+
+			if ( ! videos || ! inView || ! pageLoaded || userPaused || document.hidden || ( dialog && dialog.open ) || ! src || ! reel ) {
+				stopPreview();
+				return;
+			}
+			if ( reel.querySelector( '.mk-reel__live' ) ) {
+				return;
+			}
+
+			stopPreview();
+			var iframe = document.createElement( 'iframe' );
+			iframe.className = 'mk-reel__live';
+			iframe.src = src;
+			iframe.title = ( item.querySelector( '.mk-reel__title' ) || {} ).textContent || 'Video';
+			iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+			iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+			iframe.tabIndex = -1;
+			iframe.setAttribute( 'aria-hidden', 'true' );
+			iframe.addEventListener( 'load', function () {
+				iframe.classList.add( 'is-loaded' );
+			} );
+			// Above the cover, below the scrim, the tap target and the text.
+			var cover = reel.querySelector( '.mk-reel__cover' );
+			reel.insertBefore( iframe, cover ? cover.nextSibling : reel.firstChild );
+		}
+
+		function schedulePreview() {
+			if ( ! videos ) {
+				return;
+			}
+			window.clearTimeout( settle );
+			stopPreviewUnlessActive();
+			settle = window.setTimeout( startPreview, SETTLE_MS );
+		}
+
+		function stopPreviewUnlessActive() {
+			var keep = items[ active ] && items[ active ].querySelector( '.mk-reel__live' );
+			Array.prototype.forEach.call( root.querySelectorAll( '.mk-reel__live' ), function ( el ) {
+				if ( el !== keep ) {
+					el.parentNode.removeChild( el );
+				}
+			} );
+		}
+
+		if ( videos ) {
+			if ( 'IntersectionObserver' in window ) {
+				new IntersectionObserver(
+					function ( entries ) {
+						inView = entries[ 0 ].isIntersecting;
+						schedulePreview();
+					},
+					{ threshold: 0.35 }
+				).observe( root );
+			} else {
+				inView = true;
+			}
+			if ( ! pageLoaded ) {
+				window.addEventListener( 'load', schedulePreview );
+			}
+			document.addEventListener( 'visibilitychange', schedulePreview );
 		}
 
 		function tick() {
@@ -145,7 +245,7 @@
 
 		function restart() {
 			window.clearInterval( timer );
-			timer = playing ? window.setInterval( tick, AUTOPLAY_MS ) : null;
+			timer = playing ? window.setInterval( tick, videos ? VIDEO_MS : AUTOPLAY_MS ) : null;
 		}
 
 		function syncToggle() {
@@ -174,10 +274,28 @@
 			iframe.title = ( item.querySelector( '.mk-reel__title' ) || {} ).textContent || 'Video';
 			iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';
 			iframe.allowFullscreen = true;
+			// The platform's own links inside the player ("Watch on
+			// Facebook", the logo, the author) must not take this tab away
+			// from the site: the sandbox lets them open a new tab but never
+			// navigate the page itself.
+			iframe.setAttribute( 'sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-forms' );
 			iframe.referrerPolicy = 'strict-origin-when-cross-origin';
 			frame.setAttribute( 'data-platform', item.getAttribute( 'data-platform' ) || '' );
+
+			// "Watch more on Facebook" (or wherever the reel lives): the
+			// way out to the platform, always in a new tab.
+			var external = dialog.querySelector( '[data-reels-external]' );
+			var playLink = item.querySelector( '.mk-reel__play' );
+			if ( external && playLink ) {
+				external.href = playLink.href;
+				var text = external.querySelector( '[data-reels-external-text]' );
+				if ( text ) {
+					text.textContent = ( external.getAttribute( 'data-label' ) || 'Watch more on %s' ).replace( '%s', item.getAttribute( 'data-platform-label' ) || '' );
+				}
+			}
 			frame.innerHTML = '';
 			frame.appendChild( iframe );
+			stopPreview();
 			dialog.showModal();
 		}
 
@@ -187,6 +305,7 @@
 				if ( frame ) {
 					frame.innerHTML = '';
 				}
+				schedulePreview();
 			} );
 			dialog.addEventListener( 'click', function ( event ) {
 				if ( event.target === dialog ) {
@@ -218,8 +337,10 @@
 		if ( toggle ) {
 			toggle.addEventListener( 'click', function () {
 				playing = ! playing;
+				userPaused = ! playing;
 				syncToggle();
 				restart();
+				schedulePreview();
 			} );
 		}
 

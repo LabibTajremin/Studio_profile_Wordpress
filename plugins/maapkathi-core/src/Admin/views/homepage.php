@@ -9,6 +9,7 @@
 declare( strict_types = 1 );
 
 use Maapkathi\Core\Admin\Screens\HomepageScreen;
+use Maapkathi\Core\Admin\SectionOptions;
 use Maapkathi\Core\Sections\SectionLayout;
 use Maapkathi\Core\Sections\SectionRegistry;
 
@@ -169,7 +170,7 @@ $mk_number     = 0;
 
 					<?php if ( ! $mk_is_hero ) : ?>
 						<details class="mk-home__text"<?php echo isset( $field_errors[ $mk_id ] ) ? ' open' : ''; ?>>
-							<summary><?php esc_html_e( 'Edit text', 'maapkathi' ); ?></summary>
+							<summary><?php echo esc_html( $mk_original && SectionOptions::has( $mk_type ) ? __( 'Edit text and options', 'maapkathi' ) : __( 'Edit text', 'maapkathi' ) ); ?></summary>
 							<div class="mk-home__fields">
 								<?php if ( 'tagline' === $mk_type ) : ?>
 									<p>
@@ -199,6 +200,7 @@ $mk_number     = 0;
 									</p>
 								<?php endforeach; ?>
 
+
 								<p>
 									<label>
 										<input type="hidden" name="<?php echo esc_attr( $mk_field ); ?>[show_title]" value="0" />
@@ -214,6 +216,12 @@ $mk_number     = 0;
 									<?php endif; ?>
 								</p>
 							</div>
+							<?php if ( $mk_original && SectionOptions::has( $mk_type ) ) : ?>
+								<div class="mk-home__options">
+									<h4 class="mk-home__options-title"><?php esc_html_e( 'Options for this section', 'maapkathi' ); ?></h4>
+									<?php SectionOptions::render( $mk_type ); ?>
+								</div>
+							<?php endif; ?>
 						</details>
 					<?php endif; ?>
 				</li>
@@ -250,7 +258,7 @@ $mk_number     = 0;
 				sprintf(
 					/* translators: 1: Appearance link, 2: Page headings link, 3: Site Text link. */
 					esc_html__( 'Colours, fonts and animation: %1$s. Headings on the other pages: %2$s. All other wording: %3$s.', 'maapkathi' ),
-					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance' ) ) . '">' . esc_html__( 'Appearance', 'maapkathi' ) . '</a>',
+					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance' ) ) . '">' . esc_html__( 'Design', 'maapkathi' ) . '</a>',
 					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-sections' ) ) . '">' . esc_html__( 'Page headings', 'maapkathi' ) . '</a>',
 					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-site-text' ) ) . '">' . esc_html__( 'Site Text', 'maapkathi' ) . '</a>'
 				),

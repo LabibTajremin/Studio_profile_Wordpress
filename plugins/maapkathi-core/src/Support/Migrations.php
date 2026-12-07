@@ -192,14 +192,37 @@ final class Migrations {
 	 * section someone turned off there is turned off in the layout instead
 	 * (and the old keys removed), so nothing that was hidden reappears.
 	 *
-	 * Featured work set to the Gallery layout moves to Showcase, which is
-	 * now the scrolling rail of large photos (it can be switched back in
-	 * Settings, and only this one update does it).
+	 * Featured work moves to Showcase, now the scrolling rail of large
+	 * photos, whichever layout it had (it can be switched back in
+	 * Settings, and only this one update does it). The Reels section is
+	 * placed straight after it on a site whose layout predates Reels.
 	 *
-	 * Also queues demo reels for a site with none, so the new Reels
+	 * Also queues demo reels for a site with fewer than three, so the Reels
 	 * section is visible straight away (see maybe_add_demo_reel()).
 	 */
 	private static function migrate_1_2_0(): void {
+		// A site whose stored layout predates the Reels section would get
+		// it appended at the very bottom; put it straight after Featured
+		// work instead, where it was designed to sit.
+		$stored = get_option( SectionLayout::OPTION, null );
+		if ( is_array( $stored ) && ! in_array( 'reels', array_column( $stored, 'type' ), true ) ) {
+			$at = array_search( 'projects', array_column( $stored, 'type' ), true );
+			$at = false === $at ? count( $stored ) : (int) $at + 1;
+			array_splice(
+				$stored,
+				$at,
+				0,
+				array(
+					array(
+						'id'      => 'reels',
+						'type'    => 'reels',
+						'enabled' => true,
+					),
+				)
+			);
+			update_option( SectionLayout::OPTION, SectionLayout::sanitize( $stored ) );
+		}
+
 		$settings = get_option( 'mk_site_settings', false );
 
 		if ( is_array( $settings ) ) {
@@ -223,9 +246,30 @@ final class Migrations {
 				update_option( SectionLayout::OPTION, $layout );
 			}
 
-			if ( 'gallery' === ( $settings['projects_layout'] ?? '' ) ) {
-				$settings['projects_layout'] = 'showcase';
+			// Every site gets the scrolling rail once, whichever layout it
+			// had (Classic cards or Gallery); Settings can switch it back.
+			$settings['projects_layout'] = 'showcase';
+
+			// Social links were entered in two places (Settings for the
+			// Classic footer and search engines, Footer for the Modern
+			// footer). Footer → Social links is now the only one: the
+			// Settings links move there when it has none of its own.
+			$legacy = isset( $settings['socials'] ) && is_array( $settings['socials'] ) ? array_filter( $settings['socials'] ) : array();
+			if ( $legacy ) {
+				$footer = FooterSettings::get();
+				if ( empty( $footer['socials'] ) ) {
+					$footer['socials'] = array();
+					foreach ( $legacy as $platform => $url ) {
+						$footer['socials'][] = array(
+							'platform' => 'twitter' === $platform ? 'x' : (string) $platform,
+							'url'      => (string) $url,
+							'enabled'  => true,
+						);
+					}
+					update_option( FooterSettings::OPTION, FooterSettings::sanitize( $footer ) );
+				}
 			}
+			unset( $settings['socials'] );
 
 			update_option( 'mk_site_settings', $settings );
 		}
@@ -237,10 +281,14 @@ final class Migrations {
 
 	public const DEMO_REEL_OPTION = 'mk_demo_reel';
 
+	/** The homepage carousel is filled to at least this many reels. */
+	public const DEMO_REEL_MINIMUM = 3;
+
 	/**
-	 * Adds the queued demo reels (public interior-design videos from
-	 * YouTube and Vimeo) on the first admin request after the update, when
-	 * the site has no reels at all.
+	 * Tops the site up to three reels with demo reels (public
+	 * interior-design videos from YouTube and Vimeo). Reels the site
+	 * already has are kept and count towards the three; a site with three
+	 * or more gets none. Admins can delete the demo reels like any other.
 	 *
 	 * Runs once, on the first request of any kind after the update (so a
 	 * refresh after uploading the plugin is enough): the option then
@@ -256,16 +304,25 @@ final class Migrations {
 		}
 		update_option( self::DEMO_REEL_OPTION, 'done', false );
 
+		// Every reel the site already has, published or not: none of them
+		// is touched, they only count towards the three.
 		$existing = get_posts(
 			array(
 				'post_type'      => 'mk_reel',
 				'post_status'    => 'any',
-				'posts_per_page' => 1,
+				'posts_per_page' => -1,
 				'fields'         => 'ids',
 			)
 		);
-		if ( $existing ) {
+
+		$missing = self::DEMO_REEL_MINIMUM - count( $existing );
+		if ( $missing <= 0 ) {
 			return;
+		}
+
+		$links = array();
+		foreach ( $existing as $reel_id ) {
+			$links[] = (string) get_post_meta( (int) $reel_id, 'mk_reel_url', true );
 		}
 
 		// Public interior-design videos whose owners allow embedding
@@ -277,13 +334,21 @@ final class Migrations {
 			array( 'https://vimeo.com/201918571', __( 'Mid-century project tour (demo)', 'maapkathi' ) ),
 		);
 
-		foreach ( $demos as $order => $demo ) {
+		$order = count( $existing );
+		foreach ( $demos as $demo ) {
+			if ( $missing <= 0 ) {
+				break;
+			}
+			if ( in_array( $demo[0], $links, true ) ) {
+				continue;
+			}
+
 			$id = wp_insert_post(
 				array(
 					'post_type'   => 'mk_reel',
 					'post_status' => 'publish',
 					'post_title'  => $demo[1],
-					'menu_order'  => $order + 1,
+					'menu_order'  => ++$order,
 					'meta_input'  => array(
 						'mk_reel_url'      => $demo[0],
 						'mk_reel_category' => __( 'Interior', 'maapkathi' ),
@@ -296,6 +361,7 @@ final class Migrations {
 			// The save hook ran with the link in place, which fetched the
 			// cover image from the platform when it was reachable.
 			if ( ! is_wp_error( $id ) ) {
+				--$missing;
 				do_action( 'mk_demo_reel_added', $id );
 			}
 		}
