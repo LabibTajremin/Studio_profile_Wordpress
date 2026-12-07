@@ -1,0 +1,325 @@
+/*
+ * Premium ("luxe") site style.
+ *
+ * Opt-in from Appearance → Site style. Every rule is scoped to
+ * body.mk-style-luxe, so the Classic look is untouched. Colours come from
+ * the admin's accent/background tokens, so this works with any accent —
+ * the Champagne Bronze accent and the one-click preset are what make it
+ * match the reference most closely.
+ *
+ * What makes it read as expensive rather than cheap: a small spaced-out
+ * label over every heading, light-weight serif headings, centred section
+ * intros, hairline borders instead of filled boxes, generous spacing, and
+ * deep charcoal bands breaking up the cream page.
+ */
+
+body.mk-style-luxe {
+	--luxe-ink: #171412;
+	--luxe-ink-2: #201c19;
+	--luxe-cream: #f4ede3;
+	--luxe-line: color-mix(in srgb, var(--foreground) 10%, transparent);
+	--luxe-gold: var(--accent-dark, var(--accent));
+	--luxe-surface: color-mix(in srgb, var(--background) 55%, #fff 45%);
+	letter-spacing: 0.005em;
+}
+:root[data-theme="dark"] body.mk-style-luxe {
+	--luxe-ink: #0d0c0b;
+	--luxe-ink-2: #15130f;
+	--luxe-surface: color-mix(in srgb, var(--background) 88%, #fff 12%);
+}
+body.mk-style-luxe ::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* ---------- Type ---------- */
+body.mk-style-luxe h1,
+body.mk-style-luxe h2,
+body.mk-style-luxe h3,
+body.mk-style-luxe .mk-card__title {
+	font-weight: 400;
+	letter-spacing: -0.005em;
+}
+body.mk-style-luxe .mk-section { padding-block: clamp(4rem, 9vw, 7.5rem); }
+
+/* ---------- Section intro: label, heading, line ---------- */
+body.mk-style-luxe .mk-section__eyebrow {
+	display: flex;
+	justify-content: center;
+	margin: 0 0 1rem;
+	font-family: var(--font-accents);
+	font-size: 0.7rem;
+	font-weight: 600;
+	letter-spacing: 0.3em;
+	text-transform: uppercase;
+	color: var(--accent-readable, var(--accent));
+}
+body.mk-style-luxe .mk-section__eyebrow span {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.9rem;
+}
+body.mk-style-luxe .mk-section__eyebrow span::before,
+body.mk-style-luxe .mk-section__eyebrow span::after {
+	content: "";
+	width: 2.25rem;
+	height: 1px;
+	background: currentColor;
+	opacity: 0.45;
+}
+body.mk-style-luxe .mk-section__heading {
+	text-align: center;
+	font-size: clamp(2rem, 4.2vw, 3.1rem);
+	line-height: 1.12;
+	margin-bottom: 1rem;
+	text-wrap: balance;
+}
+body.mk-style-luxe .mk-section__subtitle {
+	text-align: center;
+	max-width: 58ch;
+	margin: 0 auto;
+	opacity: 0.72;
+	line-height: 1.7;
+}
+body.mk-style-luxe .mk-section__heading + :not(.mk-section__subtitle),
+body.mk-style-luxe .mk-section__subtitle + * { margin-top: clamp(2.5rem, 5vw, 3.75rem); }
+body.mk-style-luxe .mk-section__more,
+body.mk-style-luxe .mk-section .mk-container > .mk-link-more { display: flex; justify-content: center; }
+
+/* ---------- Buttons ---------- */
+body.mk-style-luxe .mk-btn,
+body.mk-style-luxe .mk-link-more {
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	padding: 1em 2.1em;
+}
+body.mk-style-luxe .mk-btn--accent { box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 70%, transparent); }
+body.mk-style-luxe .mk-btn--accent:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+body.mk-style-luxe .mk-btn--ghost,
+body.mk-style-luxe .mk-link-more {
+	border: 1px solid color-mix(in srgb, var(--foreground) 22%, transparent);
+	background: transparent;
+}
+body.mk-style-luxe .mk-btn--ghost:hover,
+body.mk-style-luxe .mk-link-more:hover {
+	border-color: var(--accent);
+	color: var(--accent-readable, var(--accent));
+}
+
+/* ---------- Header ---------- */
+body.mk-style-luxe .mk-site-header {
+	border-bottom: 1px solid color-mix(in srgb, var(--luxe-gold) 28%, transparent);
+}
+body.mk-style-luxe .mk-site-header nav a {
+	position: relative;
+	letter-spacing: 0.06em;
+	font-size: 0.9rem;
+}
+body.mk-style-luxe .mk-site-header nav a::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	right: 50%;
+	bottom: -0.35rem;
+	height: 1px;
+	background: var(--luxe-gold);
+	transition: left 0.5s var(--ease-premium, ease), right 0.5s var(--ease-premium, ease);
+}
+body.mk-style-luxe .mk-site-header nav a:hover::after,
+body.mk-style-luxe .mk-site-header nav [aria-current="page"]::after {
+	left: 0;
+	right: 0;
+}
+
+/* ---------- Hero ---------- */
+body.mk-style-luxe .mk-hero__media-wrap::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(120% 80% at 50% 40%, transparent 30%, rgb(0 0 0 / 0.35) 100%),
+		linear-gradient(to bottom, rgb(0 0 0 / 0.35), transparent 30%, transparent 60%, rgb(0 0 0 / 0.45));
+	pointer-events: none;
+}
+body.mk-style-luxe .mk-hero__eyebrow {
+	letter-spacing: 0.4em;
+	font-size: 0.72rem;
+	font-weight: 600;
+}
+body.mk-style-luxe .mk-hero__headline {
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	line-height: 1.04;
+}
+body.mk-style-luxe .mk-hero__body { letter-spacing: 0.04em; opacity: 0.88; }
+
+/* ---------- Cards: hairlines instead of filled boxes ---------- */
+body.mk-style-luxe .mk-card {
+	background: var(--luxe-surface);
+	border: 1px solid var(--luxe-line);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+}
+body.mk-style-luxe .mk-card--category {
+	text-align: center;
+	padding: clamp(1.75rem, 3vw, 2.5rem) 1.5rem;
+}
+body.mk-style-luxe .mk-card--category .mk-card__title { font-size: 1.35rem; }
+body.mk-style-luxe .mk-card__count {
+	font-size: 0.72rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+body.mk-style-luxe .mk-card--service,
+body.mk-style-luxe .mk-card--value { padding: clamp(1.75rem, 3vw, 2.5rem); }
+body.mk-style-luxe .mk-card--value { text-align: center; }
+body.mk-style-luxe .mk-card--value .mk-card__icon { margin-inline: auto; }
+body.mk-style-luxe .mk-card__excerpt,
+body.mk-style-luxe .mk-card--value p { line-height: 1.7; }
+
+/* Team: portrait-led, centred names, quiet role line. */
+body.mk-style-luxe .mk-card--member {
+	text-align: center;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+body.mk-style-luxe .mk-card--member .mk-card__media { border-radius: var(--radius); }
+body.mk-style-luxe .mk-card--member .mk-card__title { font-size: 1.2rem; margin-top: 1.1rem; }
+body.mk-style-luxe .mk-card__role {
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+/* Testimonials: an editorial pull quote. */
+body.mk-style-luxe .mk-card--testimonial {
+	position: relative;
+	padding: clamp(2rem, 3vw, 2.75rem);
+	padding-top: clamp(3rem, 4vw, 3.5rem);
+}
+body.mk-style-luxe .mk-card--testimonial::before {
+	content: "\201C";
+	position: absolute;
+	top: 0.5rem;
+	left: clamp(1.75rem, 3vw, 2.5rem);
+	font-family: var(--font-headings);
+	font-size: 4rem;
+	line-height: 1;
+	color: var(--accent-readable, var(--accent));
+	opacity: 0.55;
+}
+body.mk-style-luxe .mk-card--testimonial blockquote {
+	font-style: italic;
+	font-size: 1.15rem;
+	line-height: 1.65;
+}
+body.mk-style-luxe .mk-card--testimonial figcaption strong {
+	font-size: 0.78rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
+/* Awards & FAQ: a narrower, centred column reads as considered. */
+body.mk-style-luxe .mk-awards__list,
+body.mk-style-luxe .mk-accordion {
+	max-width: 860px;
+	margin-inline: auto;
+}
+body.mk-style-luxe .mk-awards__item,
+body.mk-style-luxe .mk-accordion__item { padding-block: 1.35rem; border-color: var(--luxe-line); }
+body.mk-style-luxe .mk-accordion__item summary { font-weight: 500; }
+body.mk-style-luxe .mk-accordion__item summary::after { transition: transform 0.5s var(--ease-premium, ease); }
+body.mk-style-luxe .mk-accordion__item[open] summary::after { transform: rotate(180deg); }
+
+/* Tagline: an editorial statement between two hairlines. */
+body.mk-style-luxe .mk-tagline-note__text {
+	font-style: italic;
+	font-weight: 400;
+	max-width: 30ch;
+	margin-inline: auto;
+}
+body.mk-style-luxe .mk-tagline-note .mk-container::before,
+body.mk-style-luxe .mk-tagline-note .mk-container::after {
+	content: "";
+	display: block;
+	width: 3.5rem;
+	height: 1px;
+	margin: 0 auto 2rem;
+	background: var(--luxe-gold);
+	opacity: 0.6;
+}
+body.mk-style-luxe .mk-tagline-note .mk-container::after { margin: 2rem auto 0; }
+
+/* ---------- Dark charcoal bands ---------- */
+body.mk-style-luxe .mk-stats-band,
+body.mk-style-luxe .mk-cta-band,
+body.mk-style-luxe .mk-clients {
+	--foreground: var(--luxe-cream);
+	--luxe-line: rgb(255 255 255 / 0.1);
+	--luxe-surface: rgb(255 255 255 / 0.03);
+	--accent-readable: var(--luxe-gold);
+	background:
+		radial-gradient(90% 120% at 50% 0%, color-mix(in srgb, var(--luxe-gold) 10%, transparent), transparent 70%),
+		var(--luxe-ink);
+	color: var(--luxe-cream);
+}
+body.mk-style-luxe .mk-stats-band .mk-section__heading,
+body.mk-style-luxe .mk-cta-band .mk-section__heading,
+body.mk-style-luxe .mk-clients .mk-section__heading { color: var(--luxe-cream); }
+
+body.mk-style-luxe .mk-stats-band .mk-grid--stats { text-align: center; }
+body.mk-style-luxe .mk-stats-band .mk-stat + .mk-stat { border-left: 1px solid rgb(255 255 255 / 0.1); }
+body.mk-style-luxe .mk-stats-band .mk-stat__value {
+	font-weight: 300;
+	color: var(--luxe-gold);
+	font-size: clamp(2.4rem, 5vw, 3.6rem);
+}
+body.mk-style-luxe .mk-stats-band .mk-stat__label {
+	display: block;
+	margin-top: 0.75rem;
+	color: var(--luxe-cream);
+	font-size: 0.72rem;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	opacity: 0.7;
+}
+
+body.mk-style-luxe .mk-clients__item {
+	background: transparent;
+	border-color: rgb(255 255 255 / 0.1);
+}
+body.mk-style-luxe .mk-clients__name { color: var(--luxe-cream); opacity: 0.85; }
+
+body.mk-style-luxe .mk-cta-band { padding-block: clamp(5rem, 10vw, 8rem); }
+body.mk-style-luxe .mk-cta-band .mk-section__heading--on-accent,
+body.mk-style-luxe .mk-cta-band h2 { color: var(--luxe-cream); }
+body.mk-style-luxe .mk-cta-band .mk-btn--on-accent {
+	background: transparent;
+	color: var(--luxe-cream);
+	border: 1px solid color-mix(in srgb, var(--luxe-gold) 70%, transparent);
+}
+body.mk-style-luxe .mk-cta-band .mk-btn--on-accent:hover {
+	background: var(--luxe-gold);
+	color: var(--luxe-ink);
+	border-color: var(--luxe-gold);
+}
+
+/* ---------- Footer ---------- */
+body.mk-style-luxe .mk-site-footer {
+	border-top: 1px solid color-mix(in srgb, var(--luxe-gold) 25%, transparent);
+}
+/* The default "dark" footer is a cool slate; in this style it takes the
+   same warm charcoal as the bands. A custom or accent footer is left
+   exactly as the admin set it. */
+body.mk-style-luxe .mk-site-footer[data-bg-mode="dark"] { background: var(--luxe-ink); }
+body.mk-style-luxe .mk-footer__heading {
+	font-family: var(--font-accents);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.24em;
+	text-transform: uppercase;
+	color: var(--luxe-gold);
+}
+
+/* ---------- Reels ---------- */
+body.mk-style-luxe .mk-reels-section .mk-section__subtitle { margin-bottom: 0; }

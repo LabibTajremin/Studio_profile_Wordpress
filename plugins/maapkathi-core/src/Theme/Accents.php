@@ -14,10 +14,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Accent registry (27). The first 24 are ported verbatim from
+ * Accent registry (28). The first 24 are ported verbatim from
  * src/presentation/theme/accents.ts in the source app — their IDs, names,
- * and hex values must match exactly, do not retype or invent. The last 3
- * (Night Slate, Deep Midnight, Onyx) are studio additions.
+ * and hex values must match exactly, do not retype or invent. The last 4
+ * (Night Slate, Deep Midnight, Onyx, Champagne Bronze) are studio additions.
  */
 final class Accents {
 
@@ -25,7 +25,7 @@ final class Accents {
 	public const CREAM = '#faf6f1';
 
 	/**
-	 * All 27 registered accents.
+	 * All 28 registered accents.
 	 *
 	 * @return array<int, array{id:string,name:string,light:string,dark:string}>
 	 */
@@ -193,6 +193,15 @@ final class Accents {
 				'name'  => 'Onyx',
 				'light' => '#111111',
 				'dark'  => '#3a3a3a',
+			),
+			array(
+				// The warm bronze/champagne of the premium reference design.
+				// The light value is deepened so text in it still reads on
+				// the cream background; the dark value is the true tone.
+				'id'    => 'champagne-bronze',
+				'name'  => 'Champagne Bronze',
+				'light' => '#8a6a42',
+				'dark'  => '#b8925a',
 			),
 		);
 	}

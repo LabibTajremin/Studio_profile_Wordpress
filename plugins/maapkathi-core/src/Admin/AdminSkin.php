@@ -102,8 +102,29 @@ final class AdminSkin {
 				background: #f0f0f1;
 				border-radius: 12px;
 				padding: 1px 20px 20px;
+				/* Core gives it width: 100%; without this the padding is added on top, and every screen scrolled sideways by 40px. */
+				box-sizing: border-box;
 			}
 			#wpcontent { padding-left: 0; }
+
+			/*
+			 * The 12px padding around the menu makes it 24px wider than the
+			 * gutter core reserves for it (160px, or 36px folded). The menu
+			 * is a float, so with the gutter too narrow the full-width,
+			 * floated #wpbody-content cannot fit beside it and drops below
+			 * the whole menu — every screen's content started ~1300px down.
+			 * Widen the gutter by the same 24px, at each of core's widths.
+			 */
+			#wpcontent, #wpfooter { margin-left: 184px; }
+			.folded #wpcontent, .folded #wpfooter { margin-left: 60px; }
+			@media only screen and (max-width: 960px) {
+				.auto-fold #wpcontent, .auto-fold #wpfooter { margin-left: 60px; }
+			}
+			@media screen and (max-width: 782px) {
+				/* Core turns the menu into an overlay here, with no gutter. */
+				.auto-fold #wpcontent, .auto-fold #wpfooter { margin-left: 0; }
+				#adminmenuwrap { padding: 0; }
+			}
 			.mk-admin-skin-footer {
 				margin-top: auto;
 				padding: 12px 10px;

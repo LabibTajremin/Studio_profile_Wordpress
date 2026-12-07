@@ -112,6 +112,16 @@ final class PostTypes {
 				'supports' => array( 'title' ),
 				'public'   => false,
 			),
+			'mk_reel'         => array(
+				'label'    => __( 'Reels', 'maapkathi' ),
+				'singular' => __( 'Reel', 'maapkathi' ),
+				'slug'     => 'reel',
+				'icon'     => 'dashicons-video-alt3',
+				// page-attributes gives each reel an "Order" box, which is
+				// what Content::items() sorts by first.
+				'supports' => array( 'title', 'thumbnail', 'page-attributes' ),
+				'public'   => false,
+			),
 			'mk_process_step' => array(
 				'label'    => __( 'Process Steps', 'maapkathi' ),
 				'singular' => __( 'Process Step', 'maapkathi' ),

@@ -277,3 +277,20 @@
 .mk-range { display: flex; align-items: center; gap: 0.75em; }
 .mk-range input[type="range"] { flex: 0 1 18em; max-width: 100%; }
 .mk-range input[type="number"] { width: 5.5em; }
+
+/*
+ * Phones: core already stacks form-table rows, but leaves the table itself
+ * sizing to its widest content, so the six-wide pattern grid made the
+ * whole Appearance screen scroll sideways. As blocks, the rows take the
+ * screen's width and the grids wrap to fit it.
+ */
+@media screen and (max-width: 782px) {
+	.mk-admin .form-table,
+	.mk-admin .form-table > tbody {
+		display: block;
+		width: 100%;
+	}
+	.mk-admin .mk-pattern-grid {
+		grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+	}
+}

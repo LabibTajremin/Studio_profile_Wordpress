@@ -65,7 +65,7 @@ if ( $mk_socials ) {
 	$mk_org['sameAs'] = array_values( array_filter( $mk_socials ) );
 }
 ?>
-<footer class="mk-site-footer mk-site-footer--<?php echo esc_attr( $mk_footer_style ); ?>" data-logo-mode="<?php echo esc_attr( (string) $mk_footer['logo_mode'] ); ?>">
+<footer class="mk-site-footer mk-site-footer--<?php echo esc_attr( $mk_footer_style ); ?>" data-logo-mode="<?php echo esc_attr( (string) $mk_footer['logo_mode'] ); ?>" data-bg-mode="<?php echo esc_attr( (string) ( $mk_footer['bg_mode'] ?? 'dark' ) ); ?>">
 	<?php
 	// require rather than get_template_part() so the partial keeps this
 	// file's local scope; get_theme_file_path() still lets a child theme

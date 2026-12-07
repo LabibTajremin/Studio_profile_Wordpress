@@ -74,6 +74,12 @@ add_action(
 		wp_enqueue_style( 'maapkathi-sections', mk_asset_url( '/assets/css/sections.css' ), array( 'maapkathi-base' ), mk_asset_version( '/assets/css/sections.css' ) );
 		wp_enqueue_style( 'maapkathi-motion', mk_asset_url( '/assets/css/motion.css' ), array( 'maapkathi-base' ), mk_asset_version( '/assets/css/motion.css' ) );
 
+		// The Premium site style, layered over everything else. Only loaded
+		// when chosen, so the Classic look pays nothing for it.
+		if ( function_exists( 'mk_site_style' ) && 'luxe' === mk_site_style() ) {
+			wp_enqueue_style( 'maapkathi-luxe', mk_asset_url( '/assets/css/luxe.css' ), array( 'maapkathi-sections', 'maapkathi-motion' ), mk_asset_version( '/assets/css/luxe.css' ) );
+		}
+
 		wp_enqueue_script( 'maapkathi-motion-engine', mk_asset_url( '/assets/js/motion-engine.js' ), array(), mk_asset_version( '/assets/js/motion-engine.js' ), true );
 		wp_enqueue_script( 'maapkathi-theme-toggle', mk_asset_url( '/assets/js/theme-toggle.js' ), array(), mk_asset_version( '/assets/js/theme-toggle.js' ), true );
 
@@ -107,6 +113,11 @@ add_action(
 					'next'     => __( 'Next projects', 'maapkathi' ),
 				)
 			);
+		}
+
+		// The reels carousel only ships where the reels section renders.
+		if ( mk_theme_has_reels_section() ) {
+			wp_enqueue_script( 'maapkathi-reels', mk_asset_url( '/assets/js/reels.js' ), array(), mk_asset_version( '/assets/js/reels.js' ), true );
 		}
 
 		// The marquee script only exists to pause the band in a hidden tab,
@@ -569,6 +580,26 @@ function mk_theme_has_showcase_rail(): bool {
 }
 
 /**
+ * Whether the reels section renders on this request: the front page, with
+ * a switched-on reels section in the layout and at least one playable reel.
+ *
+ * @return bool
+ */
+function mk_theme_has_reels_section(): bool {
+	if ( ! is_front_page() || ! function_exists( 'mk_section_layout' ) || ! function_exists( 'mk_content' ) ) {
+		return false;
+	}
+
+	foreach ( mk_section_layout() as $row ) {
+		if ( 'reels' === $row['type'] && ! empty( $row['enabled'] ) ) {
+			return (bool) mk_content( 'reels' );
+		}
+	}
+
+	return false;
+}
+
+/**
  * Whether the partner band on this request is the auto-scrolling variant.
  *
  * @return bool
@@ -584,3 +615,17 @@ function mk_theme_has_partner_marquee(): bool {
 
 	return (bool) mk_content( 'partners' );
 }
+
+/*
+ * Marks the body with the chosen site style, which is what every rule in
+ * assets/css/luxe.css is scoped to.
+ */
+add_filter(
+	'body_class',
+	static function ( array $classes ): array {
+		if ( function_exists( 'mk_site_style' ) ) {
+			$classes[] = 'mk-style-' . mk_site_style();
+		}
+		return $classes;
+	}
+);

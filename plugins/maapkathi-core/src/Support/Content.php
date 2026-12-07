@@ -161,6 +161,24 @@ final class Content {
 	}
 
 	/**
+	 * Published reels whose link this site can embed (Facebook, Instagram,
+	 * TikTok, YouTube or Vimeo).
+	 *
+	 * A reel whose link is missing or not a supported video link is
+	 * dropped rather than rendered as a card that cannot play.
+	 *
+	 * @return \WP_Post[]
+	 */
+	public static function reels(): array {
+		return array_values(
+			array_filter(
+				self::items( 'mk_reel' ),
+				static fn( $reel ) => '' !== \Maapkathi\Core\Video\ReelEmbed::embed_url( (string) get_post_meta( $reel->ID, 'mk_reel_url', true ) )
+			)
+		);
+	}
+
+	/**
 	 * All published awards.
 	 *
 	 * @return \WP_Post[]

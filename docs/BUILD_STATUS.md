@@ -1,5 +1,93 @@
 # Build status — honest checklist
 
+## Premium site style, Champagne Bronze accent, smoother motion
+
+- **Appearance → Site style**: *Classic* (the original look, default) or
+  *Premium*. Premium loads `themes/maapkathi-theme/assets/css/luxe.css`,
+  every rule scoped to `body.mk-style-luxe`: a small spaced-out label over
+  each section heading, light serif headings, centred section intros,
+  hairline cards, charcoal bands for stats / client logos / closing CTA,
+  warm charcoal footer (only when the footer is in its default "dark"
+  mode), gold header hairline and nav underline.
+- **One-click premium preset** checkbox on the same screen: Premium +
+  Champagne Bronze + Playfair/Source Sans + warm background + subtle
+  corners + no pattern + Onyx header (`ThemeSettings::luxe_preset()`).
+  Everything stays individually editable afterwards.
+- New accent **Champagne Bronze** (`champagne-bronze`, 28 accents now).
+  Accent swatches now show their name on hover.
+- **Sections screen**: new "Small label above the heading" field per
+  section. Empty = default for that section type
+  (`SectionRegistry::default_eyebrow()`), a single "-" hides it.
+- **Motion (all styles)**: scroll reveals rise + fade + un-blur with an
+  iOS-like curve, and grid items cascade (stagger capped at 6). Hovers lift
+  more gently with layered shadows; images zoom slowly; buttons have a press
+  effect. Everything stays a multiple of `--motion-duration`, so the speed
+  slider, "off" and reduced-motion still control it. Blur is dropped on
+  phones.
+- **Verified** on the Docker stack: Premium and Classic homepages
+  (Playwright full-page shots, no JS errors), preset save via the real
+  admin form, label save → shown on the homepage, iPhone 13 viewport.
+
+## Admin layout: content no longer starts below the menu (fixed)
+
+Every admin screen's content started ~1,300px down, below the whole
+admin menu. Cause: `AdminSkin` pads `#adminmenuwrap` by 12px, so the
+floated menu was 184px wide while core reserves a 160px gutter; the
+full-width floated `#wpbody-content` could not fit beside it and dropped
+under it. The gutter is now widened to match (184px, 60px folded / auto-
+folded, 0 on phones where core shows the menu as an overlay).
+
+Also fixed on the way:
+- `#wpbody-content` was 40px wider than the screen (padding on top of
+  `width: 100%`), so every admin screen scrolled sideways —
+  `box-sizing: border-box`.
+- On phones the Appearance screen scrolled sideways because the
+  six-wide pattern grid sized the whole table; form tables are blocks
+  there now and the grid wraps.
+- `Security::strip_version_arg()` stripped **every** `?ver=`, which also
+  removed the cache-buster from this plugin's own admin CSS/JS, so CSS
+  fixes could stay hidden behind cached copies. It now strips only a
+  `ver` equal to the WordPress version (the only value that leaks
+  anything); `admin.css` is versioned by its file time. Front end
+  checked: no asset exposes the core version. (Core's concatenated
+  `load-styles.php` / `load-scripts.php` URLs in wp-admin carry it, as
+  they always did — that filter never touched them.)
+
+Verified with Playwright at 1280 / 900 / 390px on Appearance, Reels list,
+new Reel and Dashboard: content starts at the top, no sideways scroll;
+mobile menu toggle still works.
+
+## Reels section (homepage)
+
+New `mk_reel` content type (**Maapkathi → Reels**) and a `reels` homepage
+section: a cover-flow carousel (centre card large, others fanned behind,
+autoplay with pause, arrows, dots, swipe, arrow keys). It is a normal
+section in the layout, so it has an order number and an on/off switch on
+**Appearance → Homepage sections** and in the **Section Builder**. Heading,
+subtitle and an optional note below are editable in **Site Text**
+(`home_reels_heading`, `home_reels_subtitle`, `home_reels_footnote`) or per
+section on the **Sections** screen.
+
+- Each reel: link + featured image (cover) + label, price, duration, button
+  text/link. Links accepted: Facebook, Instagram, TikTok, YouTube (Shorts
+  and normal videos), Vimeo — parsed by `Video\ReelEmbed`, which rebuilds
+  the player URL from the id; the pasted link never becomes an iframe src.
+  Unsupported links are dropped from the homepage, flagged with an admin
+  notice and a "Platform" column in the Reels list. The Reels list shows
+  a short setup guide linking to every place the section is configured.
+- `Video\ReelLinks` (save hook): expands TikTok short links, and when no
+  featured image is set fetches the cover from YouTube / TikTok oEmbed /
+  Vimeo oEmbed into the media library. Facebook and Instagram need an app
+  token for that, so the admin uploads those covers.
+- Tapping the centre card plays the video in a `<dialog>`; without JS the
+  row scrolls horizontally and each card links to the video.
+- **Verified:** Docker WP stack: section in layout, 5/6 test links kept
+  (example.com dropped), front page renders, Playwright screenshot, no JS
+  errors. `tests/Unit/Video/ReelEmbedTest.php` cases run via a standalone
+  script (25/25). **Not verified:** real embeds playing (needs public
+  internet + real public videos), cover auto-fetch (the sandboxed WP
+  container could not reach i.ytimg.com).
+
 ## Our Partners band disappeared after saving Settings (fixed)
 
 The Settings screen saved `section_partners_enabled` but its form had no

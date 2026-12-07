@@ -38,7 +38,14 @@
 
 	function initScrollReveal() {
 		var style = root.getAttribute( 'data-scroll-reveal-style' );
-		var targets = document.querySelectorAll( '[data-scroll-reveal] > *' );
+		// The section's container reveals its heading and intro; the items
+		// of a grid reveal one by one, so cards cascade in instead of a
+		// whole block appearing at once.
+		var targets = document.querySelectorAll(
+			'[data-scroll-reveal] > *:not(.mk-container), ' +
+			'[data-scroll-reveal] > .mk-container > *:not(.mk-grid), ' +
+			'[data-scroll-reveal] .mk-container > .mk-grid > *'
+		);
 
 		if ( ! targets.length ) {
 			return;
@@ -65,7 +72,9 @@
 					if ( entry.isIntersecting ) {
 						var siblings = Array.prototype.slice.call( entry.target.parentNode.children );
 						var index = siblings.indexOf( entry.target );
-						entry.target.style.transitionDelay = ( index * staggerMs ) + 'ms';
+						// Capped, so the tenth card in a long grid is not left
+						// waiting a full second.
+						entry.target.style.transitionDelay = ( Math.min( index, 6 ) * staggerMs ) + 'ms';
 						entry.target.classList.add( 'is-visible' );
 
 						if ( animateOnce ) {

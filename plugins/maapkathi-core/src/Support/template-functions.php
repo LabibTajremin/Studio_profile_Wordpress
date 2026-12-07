@@ -461,16 +461,18 @@ if ( ! function_exists( 'mk_gallery_items' ) ) {
 
 if ( ! function_exists( 'mk_section' ) ) {
 	/**
-	 * One section's title, subtitle, anchor and visibility (FR-02).
+	 * One section's title, subtitle, label, anchor and visibility (FR-02).
 	 *
 	 * @param string $id Section id from the registry.
-	 * @return array{title:string,subtitle:string,anchor:string,show_title:bool}
+	 * @return array{type:string,title:string,subtitle:string,anchor:string,show_title:bool,eyebrow:string}
 	 */
 	function mk_section( string $id ): array {
 		$registry = \Maapkathi\Core\Sections\SectionRegistry::all();
 		$state    = \Maapkathi\Core\Sections\SectionRegistry::for_section( $id );
 		$type     = '' !== $state['type'] ? $state['type'] : $id;
 		$text_key = (string) ( $registry[ $type ]['text_key'] ?? '' );
+
+		$subtitle_key = (string) ( $registry[ $type ]['subtitle_key'] ?? '' );
 
 		// A duplicated section carries its own title. Only the original
 		// instance reads the shared Site Text field, so renaming one copy
@@ -484,9 +486,19 @@ if ( ! function_exists( 'mk_section' ) ) {
 			// Site Text already falls back to the shipped default when a
 			// field is cleared, so a blank title can never reach the page.
 			'title'      => $title,
-			'subtitle'   => $state['subtitle'],
+			// A type may also ship its subtitle as a Site Text field; as
+			// with the title, only the original instance reads it.
+			'subtitle'   => '' === trim( $state['subtitle'] ) && $id === $type && '' !== $subtitle_key
+				? mk_text( $subtitle_key )
+				: $state['subtitle'],
 			'anchor'     => $state['anchor'],
 			'show_title' => $state['show_title'],
+			// A single "-" hides the label; empty falls back to the type's default.
+			'eyebrow'    => '-' === trim( $state['eyebrow'] )
+				? ''
+				: ( '' !== trim( $state['eyebrow'] )
+					? $state['eyebrow']
+					: \Maapkathi\Core\Sections\SectionRegistry::default_eyebrow( $type ) ),
 		);
 	}
 }
@@ -529,6 +541,14 @@ if ( ! function_exists( 'mk_the_section_heading' ) ) {
 		$tag     = in_array( $tag, array( 'h1', 'h2', 'h3' ), true ) ? $tag : 'h2';
 		$classes = '' !== trim( $css_class ) ? trim( $css_class ) : 'mk-section__heading';
 
+		// The Premium style puts a small spaced-out label above the heading.
+		if ( function_exists( 'mk_site_style' ) && 'luxe' === mk_site_style() && '' !== trim( $section['eyebrow'] ) ) {
+			printf(
+				'<p class="mk-section__eyebrow"><span>%s</span></p>',
+				esc_html( $section['eyebrow'] )
+			);
+		}
+
 		printf(
 			'<%1$s class="%2$s">%3$s</%1$s>',
 			esc_attr( $tag ),
@@ -544,6 +564,18 @@ if ( ! function_exists( 'mk_the_section_heading' ) ) {
 				esc_html( $section['subtitle'] )
 			);
 		}
+	}
+}
+
+if ( ! function_exists( 'mk_site_style' ) ) {
+	/**
+	 * The site-wide look: 'classic' or 'luxe' (Premium).
+	 *
+	 * @return string
+	 */
+	function mk_site_style(): string {
+		$settings = \Maapkathi\Core\Theme\ThemeSettings::get();
+		return 'luxe' === ( $settings['site_style'] ?? 'classic' ) ? 'luxe' : 'classic';
 	}
 }
 

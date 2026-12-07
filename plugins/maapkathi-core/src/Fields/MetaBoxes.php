@@ -281,6 +281,41 @@ final class MetaBoxes {
 					'type'  => 'number',
 				),
 			),
+			'mk_reel'         => array(
+				array(
+					'key'   => 'mk_reel_url',
+					'label' => __( 'Reel / video link', 'maapkathi' ),
+					'type'  => 'url',
+					'help'  => __( 'Paste the link from Facebook, Instagram, TikTok, YouTube (Shorts or normal videos) or Vimeo — e.g. https://www.facebook.com/reel/123…, https://www.instagram.com/reel/AbC…, https://www.tiktok.com/@shop/video/123…, https://youtube.com/shorts/AbC…. The video must be public. Cover picture: set "Featured image". For YouTube, TikTok and Vimeo it is fetched automatically when left empty; Facebook and Instagram do not allow that, so upload one yourself.', 'maapkathi' ),
+				),
+				array(
+					'key'   => 'mk_reel_category',
+					'label' => __( 'Small label above the title (e.g. Skincare)', 'maapkathi' ),
+					'type'  => 'text',
+				),
+				array(
+					'key'   => 'mk_reel_price',
+					'label' => __( 'Price (e.g. ৳770)', 'maapkathi' ),
+					'type'  => 'text',
+				),
+				array(
+					'key'   => 'mk_reel_duration',
+					'label' => __( 'Duration shown on the card (e.g. 0:24)', 'maapkathi' ),
+					'type'  => 'text',
+				),
+				array(
+					'key'   => 'mk_reel_cta_url',
+					'label' => __( 'Button link (order / product page)', 'maapkathi' ),
+					'type'  => 'url',
+					'help'  => __( 'Leave empty to hide the button.', 'maapkathi' ),
+				),
+				array(
+					'key'   => 'mk_reel_cta_label',
+					'label' => __( 'Button text', 'maapkathi' ),
+					'type'  => 'text',
+					'help'  => __( 'Defaults to "Shop".', 'maapkathi' ),
+				),
+			),
 			'mk_process_step' => array(
 				array(
 					'key'   => 'mk_step_no',

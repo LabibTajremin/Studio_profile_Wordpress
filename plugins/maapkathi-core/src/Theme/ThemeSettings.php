@@ -88,6 +88,10 @@ final class ThemeSettings {
 			'stagger_ms'             => 70,
 			'animate_once'           => true,
 			'motion_on_mobile'       => 'reduced',
+			// 'classic' is the original look; 'luxe' layers the premium
+			// styling (assets/css/luxe.css) over it. Opt-in, so an
+			// existing site does not change until the admin chooses it.
+			'site_style'             => 'classic',
 		);
 	}
 
@@ -130,6 +134,28 @@ final class ThemeSettings {
 			'header_logo_mode'       => array( 'auto', 'light', 'dark' ),
 			'logo_font_id'           => LogoFonts::ids(),
 			'services_icon_position' => array( 'beside', 'above' ),
+			'site_style'             => array( 'classic', 'luxe' ),
+		);
+	}
+
+	/**
+	 * The settings the one-click premium preset applies.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function luxe_preset(): array {
+		return array(
+			'site_style'           => 'luxe',
+			'accent_id'            => 'champagne-bronze',
+			'custom_accent_hex'    => '',
+			'font_pair_id'         => 'playfair-source',
+			'font_overrides'       => array(),
+			'background_tone'      => 'warm',
+			'radius'               => 'subtle',
+			'pattern_id'           => 'none',
+			'header_follow_accent' => false,
+			'header_palette_id'    => 'onyx',
+			'header_hex'           => '',
 		);
 	}
 

@@ -6,30 +6,87 @@
  * the "no hardcoded motion" test (§11.3) asserts.
  */
 
-[data-scroll-reveal] { --mk-reveal-distance: var(--motion-distance); }
+/*
+ * Premium motion. Timings are multiples of the admin's --motion-duration,
+ * so the speed slider and "off"/reduced-motion still govern everything;
+ * the curve is Apple's own sheet/spring-like ease-out, which decelerates
+ * long and softly instead of stopping abruptly.
+ */
+:root {
+	--ease-premium: cubic-bezier(0.32, 0.72, 0, 1);
+	--ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+[data-scroll-reveal] { --mk-reveal-distance: calc(var(--motion-distance) * 2); }
+
+/* Rise, fade and come into focus — slower than it moves, so it settles. */
 .mk-reveal {
 	opacity: 0;
-	transform: translateY(var(--mk-reveal-distance));
-	transition: opacity var(--motion-duration) var(--motion-ease), transform var(--motion-duration) var(--motion-ease);
+	transform: translate3d(0, var(--mk-reveal-distance), 0) scale(0.985);
+	filter: blur(6px);
+	transition:
+		opacity calc(var(--motion-duration) * 1.3) var(--ease-soft),
+		transform calc(var(--motion-duration) * 1.8) var(--ease-premium),
+		filter calc(var(--motion-duration) * 1.3) var(--ease-soft);
+	will-change: opacity, transform, filter;
 }
-.mk-reveal.is-visible { opacity: 1; transform: none; }
+.mk-reveal.is-visible {
+	opacity: 1;
+	transform: none;
+	filter: none;
+	will-change: auto;
+}
 
 html[data-scroll-reveal-style="none"] .mk-reveal,
-html[data-motion-preset="off"] .mk-reveal { opacity: 1; transform: none; transition: none; }
+html[data-motion-preset="off"] .mk-reveal { opacity: 1; transform: none; filter: none; transition: none; }
 
+/* Hover: a slow, short lift with a soft layered shadow, never a jump. */
 html[data-card-hover-style="lift-shadow"] .mk-card {
-	transition: transform var(--motion-duration) var(--motion-ease), box-shadow var(--motion-duration) var(--motion-ease);
+	transition:
+		transform calc(var(--motion-duration) * 1.1) var(--ease-premium),
+		box-shadow calc(var(--motion-duration) * 1.1) var(--ease-premium);
 }
 html[data-card-hover-style="lift-shadow"] .mk-card:hover {
-	transform: translateY(calc(var(--motion-distance) * -1));
-	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+	transform: translate3d(0, calc(var(--motion-distance) * -0.5), 0);
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.04),
+		0 8px 16px -8px rgba(0, 0, 0, 0.1),
+		0 24px 48px -16px rgba(0, 0, 0, 0.16);
 }
 
-html[data-image-hover-style="zoom"] .mk-card__media img {
-	transition: transform var(--motion-duration) var(--motion-ease);
+/* A card that is also scroll-revealed needs both sets of transitions, or
+   the hover rule (more specific) would make it pop in without fading. */
+html[data-card-hover-style="lift-shadow"] .mk-card.mk-reveal {
+	transition:
+		opacity calc(var(--motion-duration) * 1.3) var(--ease-soft),
+		transform calc(var(--motion-duration) * 1.4) var(--ease-premium),
+		filter calc(var(--motion-duration) * 1.3) var(--ease-soft),
+		box-shadow calc(var(--motion-duration) * 1.1) var(--ease-premium);
 }
-html[data-image-hover-style="zoom"] .mk-card:hover .mk-card__media img { transform: scale(1.06); }
+
+/* Images drift in rather than snap: long, gentle, barely-there zoom. */
+html[data-image-hover-style="zoom"] .mk-card__media img {
+	transition: transform calc(var(--motion-duration) * 2.4) var(--ease-soft);
+}
+html[data-image-hover-style="zoom"] .mk-card:hover .mk-card__media img { transform: scale(1.045); }
+
+/* Buttons and links: smooth colour changes and an iOS-style press. */
+.mk-btn,
+.mk-link-more,
+.mk-nav a,
+.mk-reel__cta,
+.mk-reels__btn {
+	transition:
+		background-color calc(var(--motion-duration) * 0.6) var(--ease-soft),
+		color calc(var(--motion-duration) * 0.6) var(--ease-soft),
+		border-color calc(var(--motion-duration) * 0.6) var(--ease-soft),
+		box-shadow calc(var(--motion-duration) * 0.6) var(--ease-soft),
+		transform calc(var(--motion-duration) * 0.5) var(--ease-premium);
+}
+.mk-btn:active,
+.mk-link-more:active,
+.mk-reel__cta:active,
+.mk-reels__btn:active { transform: scale(0.97); }
 
 html[data-scroll-progress="1"] .mk-scroll-progress {
 	position: fixed;
@@ -62,7 +119,8 @@ html[data-loader-style="bar"] .mk-loader {
 
 @media (prefers-reduced-motion: reduce) {
 	.mk-reveal, .mk-card, .mk-card__media img { transition: none !important; animation: none !important; }
-	.mk-reveal { opacity: 1 !important; transform: none !important; }
+	.mk-reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+	.mk-btn:active, .mk-link-more:active, .mk-reel__cta:active, .mk-reels__btn:active { transform: none; }
 
 	/* Autoplay is disabled for every video kind when the visitor prefers
 	   reduced motion (§6.2) — the poster still is shown instead, and the
@@ -77,7 +135,9 @@ html[data-loader-style="bar"] .mk-loader {
 }
 
 @media (max-width: 767px) {
-	html[data-motion-on-mobile="off"] .mk-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+	html[data-motion-on-mobile="off"] .mk-reveal { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+	/* Blur is the costly part of the reveal on phones; keep the rise and fade. */
+	.mk-reveal { filter: none; }
 	html[data-motion-on-mobile="reduced"] { --motion-duration: calc(var(--motion-duration) * 0.6); }
 }
 
@@ -97,14 +157,14 @@ html[data-hero-animation="ken-burns-drift"] .mk-hero__slide.is-active > .mk-hero
 }
 
 @keyframes mk-hero-reveal {
-	from { opacity: 0; transform: translateY(var(--motion-distance)); }
-	to { opacity: 1; transform: none; }
+	from { opacity: 0; transform: translate3d(0, calc(var(--motion-distance) * 2), 0); filter: blur(8px); }
+	to { opacity: 1; transform: none; filter: none; }
 }
 html:not([data-text-reveal-style="none"]) .mk-hero__eyebrow,
 html:not([data-text-reveal-style="none"]) .mk-hero__headline,
 html:not([data-text-reveal-style="none"]) .mk-hero__body,
 html:not([data-text-reveal-style="none"]) .mk-hero__copy > .mk-btn {
-	animation: mk-hero-reveal var(--motion-duration) var(--motion-ease) both;
+	animation: mk-hero-reveal calc(var(--motion-duration) * 1.8) var(--ease-premium) both;
 }
 html:not([data-text-reveal-style="none"]) .mk-hero__eyebrow { animation-delay: 0ms; }
 html:not([data-text-reveal-style="none"]) .mk-hero__headline { animation-delay: var(--motion-stagger); }
