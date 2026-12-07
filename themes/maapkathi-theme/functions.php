@@ -786,7 +786,17 @@ function mk_theme_has_gallery_section(): bool {
 	}
 
 	return 'gallery' === mk_setting( 'projects_layout', 'showcase' )
-		&& (bool) mk_setting( 'section_projects_enabled', true );
+		&& mk_theme_section_type_enabled( 'projects' );
+}
+
+/**
+ * Whether any instance of a homepage section type is switched on.
+ *
+ * @param string $type Section type.
+ * @return bool
+ */
+function mk_theme_section_type_enabled( string $type ): bool {
+	return ! class_exists( \Maapkathi\Core\Sections\SectionLayout::class ) || \Maapkathi\Core\Sections\SectionLayout::is_type_enabled( $type );
 }
 
 /**
@@ -803,7 +813,7 @@ function mk_theme_has_showcase_rail(): bool {
 	}
 
 	return 'showcase' === mk_setting( 'projects_layout', 'showcase' )
-		&& (bool) mk_setting( 'section_projects_enabled', true );
+		&& mk_theme_section_type_enabled( 'projects' );
 }
 
 /**
@@ -836,7 +846,7 @@ function mk_theme_has_partner_marquee(): bool {
 		return false;
 	}
 
-	if ( ! mk_setting( 'section_partners_enabled', true ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
+	if ( ! mk_theme_section_type_enabled( 'partners' ) || 'marquee' !== mk_setting( 'partners_layout', 'grid' ) ) {
 		return false;
 	}
 

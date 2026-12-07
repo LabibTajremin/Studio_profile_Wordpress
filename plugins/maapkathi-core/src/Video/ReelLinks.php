@@ -189,19 +189,9 @@ final class ReelLinks {
 				'<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . self::POST_TYPE ) ) . '">' . esc_html__( 'Add a reel', 'maapkathi' ) . '</a>'
 			),
 			sprintf(
-				/* translators: %s: link to the Appearance screen. */
-				__( 'Switch the Reels section on or off, and choose its position on the homepage: %s → Homepage sections.', 'maapkathi' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-appearance#mk-homepage-sections' ) ) . '">' . esc_html__( 'Appearance', 'maapkathi' ) . '</a>'
-			),
-			sprintf(
-				/* translators: %s: link to the Sections screen. */
-				__( 'Change the heading, the line under it and the small label above it: %s → Reels.', 'maapkathi' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-sections#mk-section-title-reels' ) ) . '">' . esc_html__( 'Sections', 'maapkathi' ) . '</a>'
-			),
-			sprintf(
-				/* translators: %s: link to the Site Text screen. */
-				__( 'Add an optional note below the reels: %s → "Reels note".', 'maapkathi' ),
-				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-site-text' ) ) . '">' . esc_html__( 'Site Text', 'maapkathi' ) . '</a>'
+				/* translators: %s: link to the Homepage screen. */
+				__( 'Switch the Reels section on or off, choose its position, and change its heading, the line under it and the note below it — all in one place: %s → Reels.', 'maapkathi' ),
+				'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage#mk-home-reels' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
 			),
 			__( 'Reels appear in the "Order" number you give each one (lowest first).', 'maapkathi' ),
 		);

@@ -14,7 +14,6 @@ use Maapkathi\Core\Theme\Patterns;
 use Maapkathi\Core\Theme\Fonts;
 use Maapkathi\Core\Theme\LogoFonts;
 use Maapkathi\Core\Theme\Motion;
-use Maapkathi\Core\Sections\SectionRegistry;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -28,7 +27,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var array<string,mixed> $settings
  * @var array<string,string> $field_errors Per-field validation errors from the last save.
- * @var array<int,array{id:string,type:string,enabled:bool}> $layout Homepage section layout.
  */
 
 $is_custom_preset = 'custom' === $settings['motion_preset'];
@@ -468,76 +466,12 @@ $is_custom_preset = 'custom' === $settings['motion_preset'];
 
 		<h2 id="mk-homepage-sections"><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
 		<p class="mk-admin-intro">
-			<?php esc_html_e( 'The order your homepage sections appear in, and which ones are switched on. Lower numbers come first. To move a section up, give it a smaller number than the one above it — the list is re-sorted when you save.', 'maapkathi' ); ?>
-		</p>
-		<p class="description" style="margin-bottom:1em">
-			<?php esc_html_e( 'Numbers do not have to be consecutive, and ties keep their current relative order. The hero always renders first, above everything here.', 'maapkathi' ); ?>
-		</p>
-
-		<table class="widefat striped" style="max-width:720px">
-			<thead>
-				<tr>
-					<th scope="col" style="width:7em"><?php esc_html_e( 'Order', 'maapkathi' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Section', 'maapkathi' ); ?></th>
-					<th scope="col" style="width:9em"><?php esc_html_e( 'Shown', 'maapkathi' ); ?></th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php
-				$mk_registry = SectionRegistry::all();
-				$mk_ordinal  = 0;
-				foreach ( $layout as $mk_row ) :
-					++$mk_ordinal;
-					$mk_type    = (string) $mk_row['type'];
-					$mk_id      = (string) $mk_row['id'];
-					$mk_label   = isset( $mk_registry[ $mk_type ]['label'] )
-						? (string) $mk_registry[ $mk_type ]['label']
-						: $mk_type;
-					$mk_is_hero = ( 'hero' === $mk_type );
-					?>
-					<tr>
-						<td>
-							<label class="screen-reader-text" for="mk-order-<?php echo esc_attr( $mk_id ); ?>">
-								<?php
-								/* translators: %s: section name. */
-								printf( esc_html__( 'Order for %s', 'maapkathi' ), esc_html( $mk_label ) );
-								?>
-							</label>
-							<input type="number" min="1" max="999" step="1"
-								id="mk-order-<?php echo esc_attr( $mk_id ); ?>"
-								name="mk_section_order[<?php echo esc_attr( $mk_id ); ?>]"
-								value="<?php echo esc_attr( (string) $mk_ordinal ); ?>"
-								style="width:5em"
-								<?php disabled( $mk_is_hero ); ?> />
-						</td>
-						<td>
-							<strong><?php echo esc_html( $mk_label ); ?></strong>
-							<?php if ( $mk_is_hero ) : ?>
-								<span class="description"> — <?php esc_html_e( 'always first', 'maapkathi' ); ?></span>
-							<?php endif; ?>
-							<?php if ( $mk_id !== $mk_type ) : ?>
-								<br /><span class="description"><?php echo esc_html( $mk_id ); ?></span>
-							<?php endif; ?>
-							<input type="hidden" name="mk_section_type[<?php echo esc_attr( $mk_id ); ?>]" value="<?php echo esc_attr( $mk_type ); ?>" />
-						</td>
-						<td>
-							<label>
-								<input type="hidden" name="mk_section_enabled[<?php echo esc_attr( $mk_id ); ?>]" value="0" />
-								<input type="checkbox" name="mk_section_enabled[<?php echo esc_attr( $mk_id ); ?>]" value="1" <?php checked( ! empty( $mk_row['enabled'] ) ); ?> />
-								<?php esc_html_e( 'On', 'maapkathi' ); ?>
-							</label>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-			</tbody>
-		</table>
-		<p class="description" style="margin-top:0.75em">
 			<?php
 			echo wp_kses(
 				sprintf(
-					/* translators: %s: link to the Section Builder screen. */
-					esc_html__( 'Adding, duplicating or deleting a section lives on the %s screen. Both screens edit the same layout, so a change here shows up there.', 'maapkathi' ),
-					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-section-builder' ) ) . '">' . esc_html__( 'Section Builder', 'maapkathi' ) . '</a>'
+					/* translators: %s: link to the Homepage screen. */
+					esc_html__( 'The order of your homepage sections, which ones are on, and all their wording now live together on the %s screen.', 'maapkathi' ),
+					'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
 				),
 				array( 'a' => array( 'href' => array() ) )
 			);

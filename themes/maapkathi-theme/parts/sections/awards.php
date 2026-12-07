@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @var string $mk_id Section instance id.
  */
-$mk_data = mk_setting( 'section_awards_enabled', true ) ? mk_content( 'awards' ) : array();
+$mk_data = mk_content( 'awards' );
 
 if ( ! $mk_data ) {
 	return;

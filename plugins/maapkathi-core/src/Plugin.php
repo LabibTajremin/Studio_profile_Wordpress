@@ -20,7 +20,8 @@ use Maapkathi\Core\Theme\ThemeSettings;
 use Maapkathi\Core\Admin\Menu;
 use Maapkathi\Core\Inquiries\Inquiries;
 use Maapkathi\Core\Rest\UploadController;
-use Maapkathi\Core\Admin\Screens\SectionBuilderScreen;
+use Maapkathi\Core\Admin\Screens\HomepageScreen;
+use Maapkathi\Core\Support\Migrations;
 use Maapkathi\Core\Footer\Subscribers;
 use Maapkathi\Core\Gallery\GalleryController;
 use Maapkathi\Core\Rest\HealthController;
@@ -106,6 +107,9 @@ final class Plugin {
 		( new MetaBoxes() )->register_hooks();
 		( new ReelLinks() )->register_hooks();
 		( new CachePurge() )->register_hooks();
+		// After post types are registered (init, 10), on any request, so the
+		// demo reels exist the moment the updated plugin first runs.
+		add_action( 'init', array( Migrations::class, 'maybe_add_demo_reel' ), 99 );
 		( new Seo() )->register_hooks();
 		( new Security() )->register_hooks();
 		( new Mailer() )->register_hooks();
@@ -122,7 +126,7 @@ final class Plugin {
 			( new SetupWizard() )->register_hooks();
 			( new AdminSkin() )->register_hooks();
 			( new DemoContent() )->register_hooks();
-			( new SectionBuilderScreen() )->register_hooks();
+			( new HomepageScreen() )->register_hooks();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) {

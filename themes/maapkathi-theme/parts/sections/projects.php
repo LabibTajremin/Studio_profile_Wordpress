@@ -23,9 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 $projects_layout = (string) mk_setting( 'projects_layout', 'showcase' );
 $gallery_per     = (int) mk_setting( 'gallery_per_load', 12 );
-$mk_data         = mk_setting( 'section_projects_enabled', true )
-	? mk_content( 'featured_projects', 'gallery' === $projects_layout ? $gallery_per : 6 )
-	: array();
+$mk_data         = mk_content( 'featured_projects', 'gallery' === $projects_layout ? $gallery_per : 6 );
 
 if ( ! $mk_data ) {
 	return;

@@ -12,14 +12,13 @@ namespace Maapkathi\Core\Admin;
 use Maapkathi\Core\Roles\Roles;
 use Maapkathi\Core\Theme\HexColor;
 use Maapkathi\Core\Theme\ThemeSettings;
-use Maapkathi\Core\Sections\SectionLayout;
 use Maapkathi\Core\Storage\Adapters\LocalStorageAdapter;
 use Maapkathi\Core\Admin\Screens\HeroScreen;
 use Maapkathi\Core\Admin\Screens\ApprovalsScreen;
 use Maapkathi\Core\Admin\Screens\UsersScreen;
 use Maapkathi\Core\Admin\Screens\SiteTextScreen;
 use Maapkathi\Core\Admin\Screens\FooterScreen;
-use Maapkathi\Core\Admin\Screens\SectionBuilderScreen;
+use Maapkathi\Core\Admin\Screens\HomepageScreen;
 use Maapkathi\Core\Admin\Screens\SectionsScreen;
 use Maapkathi\Core\Admin\Screens\SettingsScreen;
 use Maapkathi\Core\Admin\Screens\InquiriesScreen;
@@ -70,6 +69,11 @@ final class Menu {
 		// #1 Dashboard (the top-level page itself).
 		add_submenu_page( 'maapkathi', __( 'Dashboard', 'maapkathi' ), __( 'Dashboard', 'maapkathi' ), $cap, 'maapkathi', array( $this, 'render_dashboard' ) );
 
+		// Homepage: every homepage section's order, on/off switch, wording
+		// and items, in one place (it replaced the Section Builder, the
+		// Appearance section table and the Settings section switches).
+		add_submenu_page( 'maapkathi', __( 'Homepage', 'maapkathi' ), __( 'Homepage', 'maapkathi' ), Roles::CAP_MANAGE_SETTINGS, HomepageScreen::SLUG, array( $this, 'render_homepage' ) );
+
 		// #8 Blog (list) — core 'post' type menu can't take show_in_menu, so
 		// alias it in here explicitly; #9 Blog editor is WP's native
 		// post-new.php/post.php, reached from that list as usual.
@@ -100,10 +104,8 @@ final class Menu {
 		// #14 Appearance.
 		add_submenu_page( 'maapkathi', __( 'Appearance', 'maapkathi' ), __( 'Appearance', 'maapkathi' ), Roles::CAP_MANAGE_APPEARANCE, 'maapkathi-appearance', array( $this, 'render_appearance' ) );
 
-		// #15 Site Text.
-		add_submenu_page( 'maapkathi', __( 'Section Builder', 'maapkathi' ), __( 'Section Builder', 'maapkathi' ), Roles::CAP_MANAGE_SETTINGS, 'maapkathi-section-builder', array( $this, 'render_section_builder' ) );
-
-		add_submenu_page( 'maapkathi', __( 'Sections', 'maapkathi' ), __( 'Sections', 'maapkathi' ), Roles::CAP_MANAGE_SETTINGS, 'maapkathi-sections', array( $this, 'render_sections' ) );
+		// Headings of the inner pages (the homepage's are on Homepage).
+		add_submenu_page( 'maapkathi', __( 'Page headings', 'maapkathi' ), __( 'Page headings', 'maapkathi' ), Roles::CAP_MANAGE_SETTINGS, 'maapkathi-sections', array( $this, 'render_sections' ) );
 
 		add_submenu_page( 'maapkathi', __( 'Footer', 'maapkathi' ), __( 'Footer', 'maapkathi' ), Roles::CAP_MANAGE_APPEARANCE, 'maapkathi-footer', array( $this, 'render_footer' ) );
 
@@ -174,23 +176,21 @@ final class Menu {
 			)
 		);
 
-		// The builder is the only screen that needs a sortable, so its
+		// The Homepage screen is the only one that needs a sortable, so its
 		// script and jQuery UI stay off every other Maapkathi page.
-		if ( str_contains( $hook, 'maapkathi-section-builder' ) ) {
-			wp_enqueue_script( 'maapkathi-section-builder', MK_PLUGIN_URL . 'assets/admin/section-builder.js', array( 'jquery-ui-sortable' ), MK_DB_VERSION, true );
+		if ( str_contains( $hook, HomepageScreen::SLUG ) ) {
+			$home_js = MK_PLUGIN_DIR . 'assets/admin/homepage.js';
+			wp_enqueue_script( 'maapkathi-homepage', MK_PLUGIN_URL . 'assets/admin/homepage.js', array( 'jquery-ui-sortable' ), (string) ( file_exists( $home_js ) ? filemtime( $home_js ) : MK_DB_VERSION ), true );
 			wp_localize_script(
-				'maapkathi-section-builder',
-				'mkBuilder',
+				'maapkathi-homepage',
+				'mkHome',
 				array(
-					'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-					'nonce'         => wp_create_nonce( 'mk_save_layout' ),
-					'saving'        => __( 'Saving…', 'maapkathi' ),
-					'failed'        => __( 'Could not save. Your changes are still here — try again.', 'maapkathi' ),
-					'unsaved'       => __( 'Unsaved changes', 'maapkathi' ),
+					'unsaved'       => __( 'Unsaved changes — press Save homepage.', 'maapkathi' ),
 					'duplicate'     => __( 'Duplicate', 'maapkathi' ),
 					'remove'        => __( 'Delete', 'maapkathi' ),
 					'copyBadge'     => __( 'copy', 'maapkathi' ),
 					'newBadge'      => __( 'new', 'maapkathi' ),
+					'newNote'       => __( 'Save first, then edit its text here.', 'maapkathi' ),
 					/* translators: %s: the section's name. */
 					'confirmDelete' => __( 'Remove the "%s" section from your homepage?', 'maapkathi' ),
 				)
@@ -295,12 +295,12 @@ final class Menu {
 	}
 
 	/**
-	 * Renders and saves the Section Builder screen (FR-03).
+	 * Renders and saves the Homepage screen.
 	 *
 	 * @return void
 	 */
-	public function render_section_builder(): void {
-		( new SectionBuilderScreen() )->render();
+	public function render_homepage(): void {
+		( new HomepageScreen() )->render();
 	}
 
 	/**
@@ -371,8 +371,6 @@ final class Menu {
 			$sanitized = ThemeSettings::sanitize( $raw );
 			update_option( ThemeSettings::OPTION, $sanitized );
 
-			$this->save_section_order();
-
 			if ( $field_errors ) {
 				echo '<div class="notice notice-error"><p>' . esc_html__( 'Saved, but one field was rejected — see the error below.', 'maapkathi' ) . '</p></div>';
 			} else {
@@ -381,81 +379,7 @@ final class Menu {
 		}
 
 		$settings = ThemeSettings::get();
-		$layout   = SectionLayout::get();
 
 		require MK_PLUGIN_DIR . 'src/Admin/views/appearance.php';
-	}
-
-	/**
-	 * Applies the ordinals and on/off switches posted by the Appearance
-	 * screen's homepage-sections table.
-	 *
-	 * The table posts an ordinal per instance rather than a sorted list, so
-	 * the work here is to turn those numbers back into the ordered layout
-	 * the theme renders. The nonce is already verified by the caller.
-	 *
-	 * Nothing is written when the table is absent from the request, so a
-	 * save posted by an older cached copy of the screen cannot wipe the
-	 * layout.
-	 *
-	 * @return void
-	 */
-	private function save_section_order(): void {
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in render_appearance().
-		if ( ! isset( $_POST['mk_section_type'] ) || ! is_array( $_POST['mk_section_type'] ) ) {
-			return;
-		}
-
-		$types    = array_map( 'sanitize_text_field', wp_unslash( $_POST['mk_section_type'] ) );
-		$orders   = isset( $_POST['mk_section_order'] ) && is_array( $_POST['mk_section_order'] )
-			? array_map( 'absint', wp_unslash( $_POST['mk_section_order'] ) )
-			: array();
-		$switches = isset( $_POST['mk_section_enabled'] ) && is_array( $_POST['mk_section_enabled'] )
-			? array_map( 'absint', wp_unslash( $_POST['mk_section_enabled'] ) )
-			: array();
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
-
-		$rows     = array();
-		$position = 0;
-
-		foreach ( $types as $id => $type ) {
-			$id = (string) $id;
-
-			// The hero's ordinal field is disabled in the markup, so it never
-			// posts one. It renders above the loop regardless, and sorting it
-			// to the front keeps the stored layout honest about that.
-			$ordinal = ( 'hero' === $type )
-				? 0
-				: ( isset( $orders[ $id ] ) ? max( 1, min( 999, absint( $orders[ $id ] ) ) ) : 999 );
-
-			$rows[] = array(
-				'id'       => $id,
-				'type'     => (string) $type,
-				'enabled'  => ! empty( $switches[ $id ] ),
-				'_ordinal' => $ordinal,
-				// Tie-break on the order the rows arrived in, so two sections
-				// sharing a number keep their current relative order instead
-				// of shuffling on every save.
-				'_seq'     => $position++,
-			);
-		}
-
-		usort(
-			$rows,
-			static function ( array $a, array $b ): int {
-				return array( $a['_ordinal'], $a['_seq'] ) <=> array( $b['_ordinal'], $b['_seq'] );
-			}
-		);
-
-		$layout = array();
-		foreach ( $rows as $row ) {
-			$layout[] = array(
-				'id'      => $row['id'],
-				'type'    => $row['type'],
-				'enabled' => $row['enabled'],
-			);
-		}
-
-		update_option( SectionLayout::OPTION, SectionLayout::sanitize( $layout ) );
 	}
 }

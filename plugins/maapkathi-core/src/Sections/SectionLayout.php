@@ -169,6 +169,78 @@ final class SectionLayout {
 	}
 
 	/**
+	 * Whether any instance of a section type is switched on.
+	 *
+	 * The partner band is drawn above the footer on every page rather than
+	 * from the homepage loop, so it asks this instead of being skipped by
+	 * the loop like the other sections.
+	 *
+	 * @param string $type Section type.
+	 * @return bool
+	 */
+	public static function is_type_enabled( string $type ): bool {
+		foreach ( self::get() as $row ) {
+			if ( $type === $row['type'] && $row['enabled'] ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Builds an ordered layout from the Homepage screen's rows: a type, an
+	 * order number and an on/off switch per instance id.
+	 *
+	 * A smaller number comes first; numbers need not be consecutive; ties
+	 * keep the order the rows were posted in (the order on screen), so two
+	 * sections sharing a number never shuffle. The hero always sorts first,
+	 * because the theme renders it above everything regardless.
+	 *
+	 * @param array<string,string> $types    Instance id => type.
+	 * @param array<string,int>    $orders   Instance id => order number.
+	 * @param array<string,int>    $switches Instance id => 1 (on) or 0.
+	 * @return array<int,array{id:string,type:string,enabled:bool}>
+	 */
+	public static function from_ordinals( array $types, array $orders, array $switches ): array {
+		$rows     = array();
+		$position = 0;
+
+		foreach ( $types as $id => $type ) {
+			$id      = (string) $id;
+			$ordinal = ( 'hero' === $type )
+				? 0
+				: ( isset( $orders[ $id ] ) ? max( 1, min( 999, (int) $orders[ $id ] ) ) : 999 );
+
+			$rows[] = array(
+				'id'       => $id,
+				'type'     => (string) $type,
+				'enabled'  => ! empty( $switches[ $id ] ),
+				'_ordinal' => $ordinal,
+				'_seq'     => $position++,
+			);
+		}
+
+		usort(
+			$rows,
+			static function ( array $a, array $b ): int {
+				return array( $a['_ordinal'], $a['_seq'] ) <=> array( $b['_ordinal'], $b['_seq'] );
+			}
+		);
+
+		$layout = array();
+		foreach ( $rows as $row ) {
+			$layout[] = array(
+				'id'      => $row['id'],
+				'type'    => $row['type'],
+				'enabled' => $row['enabled'],
+			);
+		}
+
+		return $layout;
+	}
+
+	/**
 	 * A fresh instance id for a type.
 	 *
 	 * @param string   $type     Section type.

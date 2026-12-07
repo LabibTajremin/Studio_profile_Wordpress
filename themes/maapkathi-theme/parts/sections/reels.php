@@ -71,6 +71,9 @@ $mk_reels_label = mk_section( $mk_id )['title'];
 						<article class="mk-reel">
 							<?php if ( $mk_reel_cover ) : ?>
 								<?php echo $mk_reel_cover; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated <img>. ?>
+							<?php elseif ( '' !== $mk_reel_parsed['thumb'] ) : ?>
+								<?php // No cover saved yet (the fetch at save time failed): the platform's own still. ?>
+								<img class="mk-reel__cover" src="<?php echo esc_url( $mk_reel_parsed['thumb'] ); ?>" alt="" loading="lazy" decoding="async" />
 							<?php else : ?>
 								<span class="mk-reel__cover mk-reel__cover--empty" aria-hidden="true">
 									<span class="mk-reel__platform"><?php echo esc_html( $mk_reel_platform ); ?></span>

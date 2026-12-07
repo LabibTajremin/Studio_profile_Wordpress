@@ -19,7 +19,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * One screen for every section's heading and chrome.
+ * Headings of the inner pages (Work, Services, About, Team, Contact).
+ * The homepage's sections are edited on the Homepage screen.
  *
  * The heading itself still lives in Site Text — this screen writes to the
  * same field rather than introducing a second place where a title could be
@@ -41,13 +42,24 @@ final class SectionsScreen {
 		$field_errors = array();
 
 		if ( isset( $_POST['mk_sections_nonce'] ) && check_admin_referer( 'mk_save_sections', 'mk_sections_nonce' ) ) {
-			$raw       = wp_unslash( $_POST['mk_sections'] ?? array() );
-			$sanitized = SectionRegistry::sanitize( is_array( $raw ) ? $raw : array() );
+			$raw = wp_unslash( $_POST['mk_sections'] ?? array() );
+			$raw = is_array( $raw ) ? $raw : array();
+
+			// This screen only shows the inner pages now (the homepage's
+			// sections are on the Homepage screen), so every other section
+			// is carried over as it is rather than reset.
+			$input = SectionRegistry::get();
+			foreach ( $raw as $id => $row ) {
+				if ( isset( $input[ $id ] ) && is_array( $row ) ) {
+					$input[ $id ] = $row;
+				}
+			}
+			$sanitized = SectionRegistry::sanitize( $input );
 
 			update_option( SectionRegistry::OPTION, $sanitized['values'] );
 			$field_errors = $sanitized['errors'];
 
-			$this->save_titles( is_array( $raw ) ? $raw : array() );
+			$this->save_titles( $raw );
 
 			$notice = $field_errors
 				? __( 'Saved, but some anchors were already in use — see the errors below.', 'maapkathi' )

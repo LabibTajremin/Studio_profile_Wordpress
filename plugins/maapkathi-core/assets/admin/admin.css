@@ -294,3 +294,76 @@
 		grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
 	}
 }
+
+/* ── Homepage screen ─────────────────────────────────────────────── */
+.mk-home__head,
+.mk-home__bar {
+	display: grid;
+	grid-template-columns: 1.75rem 4.5rem minmax(0, 1fr) 5.5rem;
+	align-items: center;
+	gap: 0.75rem;
+}
+.mk-home__head {
+	padding: 0 1rem 0.4rem;
+	color: #646970;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+.mk-home__head span:first-child { grid-column: 2; }
+.mk-home__head span:last-child { text-align: center; }
+.mk-home__list { list-style: none; margin: 0; padding: 0; max-width: 900px; }
+.mk-home__row {
+	margin: 0 0 0.6rem;
+	padding: 0.75rem 1rem;
+	background: #fff;
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	border-radius: 10px;
+	transition: opacity 0.2s ease, box-shadow 0.2s ease;
+}
+.mk-home__row.is-off { opacity: 0.62; }
+.mk-home__row.is-off:hover, .mk-home__row.is-off:focus-within { opacity: 1; }
+.mk-home__row.is-highlighted { box-shadow: 0 0 0 2px var(--accent, #2271b1); }
+.mk-home__row.ui-sortable-helper { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); }
+.mk-home__handle { cursor: move; color: #8c8f94; font-size: 16px; user-select: none; text-align: center; }
+.mk-home__row[data-type="hero"] .mk-home__handle { visibility: hidden; }
+.mk-home .mk-home__order { width: 4.5rem; text-align: center; }
+.mk-home__order--fixed { display: inline-block; width: 4.5rem; text-align: center; color: #646970; }
+.mk-home__name strong { font-size: 14px; margin-right: 0.35rem; }
+.mk-home__preview { display: block; color: #646970; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-home__always { color: #646970; font-size: 12px; text-align: center; }
+.mk-home__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	align-items: center;
+	margin: 0.4rem 0 0 calc(1.75rem + 4.5rem + 1.5rem);
+	font-size: 13px;
+}
+.mk-home__warn { color: #996800; font-size: 12px; }
+.mk-home__text { margin: 0.5rem 0 0 calc(1.75rem + 4.5rem + 1.5rem); }
+.mk-home__text summary { cursor: pointer; color: var(--accent, #2271b1); font-weight: 500; }
+.mk-home__fields { margin-top: 0.5rem; padding: 0.75rem 1rem; background: #f6f7f7; border-radius: 8px; }
+.mk-home__fields label { font-weight: 500; display: block; margin-bottom: 0.2rem; }
+.mk-home__fields .description { display: block; margin-top: 0.2rem; }
+.mk-home__fields p { margin: 0 0 0.75rem; }
+.mk-home__fields p:last-child { margin-bottom: 0; }
+.mk-home__add { margin: 1rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.mk-home__save { display: flex; gap: 1rem; align-items: center; position: sticky; bottom: 0; padding: 0.75rem 0; background: linear-gradient(transparent, #fff 35%); }
+.mk-home__status { color: #996800; }
+
+/* An iOS-style switch over a real checkbox (still keyboard-operable). */
+.mk-home__switch { position: relative; justify-self: center; display: inline-block; width: 40px; height: 22px; }
+.mk-home__switch input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.mk-home__switch-ui { position: absolute; inset: 0; border-radius: 999px; background: #c3c4c7; transition: background 0.2s ease; }
+.mk-home__switch-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1); }
+.mk-home__switch input:checked + .mk-home__switch-ui { background: var(--accent, #2271b1); }
+.mk-home__switch input:checked + .mk-home__switch-ui::after { transform: translateX(18px); }
+.mk-home__switch input:focus-visible + .mk-home__switch-ui { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent, #2271b1); }
+
+@media (max-width: 782px) {
+	.mk-home__head { display: none; }
+	.mk-home__bar { grid-template-columns: 1.25rem 3.5rem minmax(0, 1fr) 3rem; gap: 0.5rem; }
+	.mk-home .mk-home__order, .mk-home__order--fixed { width: 3.5rem; }
+	.mk-home__links, .mk-home__text { margin-left: 0; }
+}

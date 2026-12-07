@@ -83,27 +83,21 @@ $socials = $settings['socials'] ?? array();
 
 		<h2><?php esc_html_e( 'Homepage sections', 'maapkathi' ); ?></h2>
 		<table class="form-table">
-			<?php
-			$mk_sections = array(
-				'section_clients_enabled'      => __( 'Trusted by (client logos)', 'maapkathi' ),
-				'section_categories_enabled'   => __( 'Portfolio categories', 'maapkathi' ),
-				'section_projects_enabled'     => __( 'Featured work', 'maapkathi' ),
-				'section_services_enabled'     => __( 'Services', 'maapkathi' ),
-				'section_stats_enabled'        => __( 'Stats band', 'maapkathi' ),
-				'section_values_enabled'       => __( 'Values', 'maapkathi' ),
-				'section_team_enabled'         => __( 'Team', 'maapkathi' ),
-				'section_testimonials_enabled' => __( 'Testimonials', 'maapkathi' ),
-				'section_awards_enabled'       => __( 'Awards', 'maapkathi' ),
-				'section_faq_enabled'          => __( 'FAQ', 'maapkathi' ),
-				'section_partners_enabled'     => __( 'Our Partners (logo band above the footer)', 'maapkathi' ),
-			);
-			foreach ( $mk_sections as $mk_key => $mk_label ) :
-				?>
-				<tr>
-					<th><?php echo esc_html( $mk_label ); ?></th>
-					<td><label><input type="checkbox" name="<?php echo esc_attr( $mk_key ); ?>" value="1" <?php checked( ! isset( $settings[ $mk_key ] ) || $settings[ $mk_key ] ); ?> /> <?php esc_html_e( 'On', 'maapkathi' ); ?></label></td>
-				</tr>
-			<?php endforeach; ?>
+			<tr>
+				<th><?php esc_html_e( 'Turning sections on and off', 'maapkathi' ); ?></th>
+				<td>
+					<?php
+					echo wp_kses(
+						sprintf(
+							/* translators: %s: link to the Homepage screen. */
+							esc_html__( 'Moved to the %s screen, together with their order and wording.', 'maapkathi' ),
+							'<a href="' . esc_url( admin_url( 'admin.php?page=maapkathi-homepage' ) ) . '">' . esc_html__( 'Homepage', 'maapkathi' ) . '</a>'
+						),
+						array( 'a' => array( 'href' => array() ) )
+					);
+					?>
+				</td>
+			</tr>
 			<tr>
 				<th><?php esc_html_e( 'Show client names', 'maapkathi' ); ?></th>
 				<td>
