@@ -705,3 +705,13 @@ Verified in the Docker stack (Playwright + Lighthouse), both Classic and Premium
   Hostinger Reach are delayed until first interaction or 6s after load.
   Logo images are `fetchpriority="low"`. Not re-measured on the live
   host: Hostinger returns 403 to Lighthouse from here.
+
+### Phone navigation (bottom bar)
+
+Below 900px the header hamburger is replaced by an app-style bar along
+the bottom (`parts/tabbar.php`): two menu pages, the logo raised in the
+middle (goes home), Contact (wherever it sits in the menu) and "Menu",
+which opens the full menu. The full menu now has the logo at the top
+(goes home), a Home entry, a left-aligned list and the call button.
+Icons are picked from each page's label/address. Verified at 390px and
+1280px with Playwright (bar hidden on desktop, menu opens/closes).

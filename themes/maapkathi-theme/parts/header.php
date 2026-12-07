@@ -115,12 +115,30 @@ $mk_logo_mode     = mk_header_logo_mode();
  */
 ?>
 <div id="mk-mobile-menu" class="mk-mobile-menu" hidden>
-	<button type="button" class="mk-mobile-menu__close" aria-label="<?php esc_attr_e( 'Close menu', 'maapkathi' ); ?>">&times;</button>
+	<div class="mk-mobile-menu__top">
+		<?php // The logo goes home, as everywhere else on the site. ?>
+		<a class="mk-mobile-menu__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
+			<?php if ( $mk_logo_light || $mk_logo_dark ) : ?>
+				<img class="mk-logo__img--light" src="<?php echo esc_url( $mk_logo_light ? $mk_logo_light : $mk_logo_dark ); ?>"<?php mk_theme_the_logo_attrs( (string) ( $mk_logo_light ? $mk_logo_light : $mk_logo_dark ) ); ?> alt="" loading="lazy" fetchpriority="low" />
+				<img class="mk-logo__img--dark" src="<?php echo esc_url( $mk_logo_dark ? $mk_logo_dark : $mk_logo_light ); ?>"<?php mk_theme_the_logo_attrs( (string) ( $mk_logo_dark ? $mk_logo_dark : $mk_logo_light ) ); ?> alt="" loading="lazy" fetchpriority="low" />
+			<?php endif; ?>
+			<span><?php echo esc_html( $mk_studio_name ); ?></span>
+		</a>
+		<button type="button" class="mk-mobile-menu__close" aria-label="<?php esc_attr_e( 'Close menu', 'maapkathi' ); ?>">&times;</button>
+	</div>
 	<ul>
+		<li style="--mk-stagger-index: 0">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo is_front_page() ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Home', 'maapkathi' ); ?></a>
+		</li>
 		<?php foreach ( mk_nav_items() as $mk_i => $mk_item ) : ?>
-			<li style="--mk-stagger-index: <?php echo esc_attr( (string) $mk_i ); ?>">
+			<li style="--mk-stagger-index: <?php echo esc_attr( (string) ( $mk_i + 1 ) ); ?>">
 				<a href="<?php echo esc_url( $mk_item['href'] ); ?>"><?php echo esc_html( $mk_item['label'] ); ?></a>
 			</li>
 		<?php endforeach; ?>
 	</ul>
+	<?php if ( $mk_phone ) : ?>
+		<a class="mk-mobile-menu__call" href="<?php echo esc_attr( mk_tel_href( $mk_phone ) ); ?>"><?php esc_html_e( 'Call us', 'maapkathi' ); ?></a>
+	<?php endif; ?>
 </div>
+
+<?php get_template_part( 'parts/tabbar' ); ?>

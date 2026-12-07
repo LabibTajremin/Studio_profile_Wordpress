@@ -41,8 +41,12 @@
 			} );
 		}
 
-		var menuToggle = document.querySelector( '.mk-menu-toggle' );
+		// The header's hamburger and the "Menu" button on the phone's
+		// bottom bar both open the same menu.
+		var menuToggles = Array.prototype.slice.call( document.querySelectorAll( '.mk-menu-toggle, [data-mk-menu-open]' ) );
+		var menuToggle = menuToggles[ 0 ];
 		var mobileMenu = document.getElementById( 'mk-mobile-menu' );
+		var opener = null;
 
 		if ( menuToggle && mobileMenu ) {
 			var closeBtn = mobileMenu.querySelector( '.mk-mobile-menu__close' );
@@ -50,7 +54,9 @@
 			function setMenu( open ) {
 				mobileMenu.hidden = ! open;
 				mobileMenu.classList.toggle( 'is-open', open );
-				menuToggle.setAttribute( 'aria-expanded', String( open ) );
+				menuToggles.forEach( function ( button ) {
+					button.setAttribute( 'aria-expanded', String( open ) );
+				} );
 
 				// The overlay is position:fixed over the whole viewport, so
 				// without this the page behind it still scrolls under the
@@ -64,13 +70,16 @@
 					if ( closeBtn ) {
 						closeBtn.focus();
 					}
-				} else {
-					menuToggle.focus();
+				} else if ( opener && opener.offsetParent ) {
+					opener.focus();
 				}
 			}
 
-			menuToggle.addEventListener( 'click', function () {
-				setMenu( mobileMenu.hidden );
+			menuToggles.forEach( function ( button ) {
+				button.addEventListener( 'click', function () {
+					opener = button;
+					setMenu( mobileMenu.hidden );
+				} );
 			} );
 
 			// The close button existed in the markup and in the stylesheet
