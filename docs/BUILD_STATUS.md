@@ -595,3 +595,21 @@ mobile 69 → 99, TBT 1000 → 30ms. Not re-measured on Hostinger yet.
 
 Plugin and theme versions are now 1.2.0 (were 0.1.0 forever), so an
 uploaded zip shows as newer than the installed copy.
+
+### Featured work: scrolling rail
+- Showcase layout is now a full-width rail of large tiles (4:5 / 5:6) holding
+  **every** featured project, topped up with recent projects to at least 3
+  (`Content::featured_projects( -1, 3 )`).
+- `showcase.js`: tiles shrink/fade toward the edges and images drift
+  (parallax) via per-tile `--mk-edge`/`--mk-shift`; mouse drag; a slow glide
+  (one tile every 4.2s while on screen) that stops for good on touch, drag,
+  arrows, focus or sideways wheel, pauses on hover, and never runs under
+  reduced motion. Snapping is enabled only after the script copies the bleed
+  padding into scroll-padding.
+- Migration 1.2.0 moves `projects_layout` gallery → showcase once (switchable
+  back in Settings).
+- Fixed: the reels cover flow widened the page on phones (section now
+  `overflow-x: clip`).
+- Verified in Docker with Playwright: 7 tiles, glide advances, drag scrolls
+  without following the link, glide stops after drag, no horizontal scroll at
+  390px, reduced motion keeps it still, no JS errors.

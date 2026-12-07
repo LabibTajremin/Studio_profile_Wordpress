@@ -2,7 +2,8 @@
 /**
  * Featured work — showcase layout.
  *
- * A horizontal rail of tiles inside the section's gutter: hovering a tile
+ * A horizontal rail of large tiles running the full width of the screen:
+ * tiles shrink and fade toward the edges as it scrolls, and hovering one
  * washes it and lifts a caption carrying the project title and its
  * category. Required from the projects section partial, which owns $mk_data.
  *
@@ -47,7 +48,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 							'class'    => 'mk-showcase__image',
 							'loading'  => 'lazy',
 							'decoding' => 'async',
-							'sizes'    => '(min-width: 992px) 33vw, (min-width: 600px) 50vw, 100vw',
+							'sizes'    => '(min-width: 992px) 40vw, (min-width: 600px) 58vw, 84vw',
 							'alt'      => $mk_showcase_title,
 						)
 					);

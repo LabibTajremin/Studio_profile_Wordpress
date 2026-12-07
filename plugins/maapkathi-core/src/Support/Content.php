@@ -54,10 +54,12 @@ final class Content {
 	 * Projects flagged as featured, falling back to the most recent
 	 * projects when nothing is flagged yet.
 	 *
-	 * @param int $limit Max projects to return.
+	 * @param int $limit   Max projects to return; -1 for every featured one.
+	 * @param int $minimum Top up with the most recent other projects until
+	 *                     there are at least this many (when that many exist).
 	 * @return \WP_Post[]
 	 */
-	public static function featured_projects( int $limit = 6 ): array {
+	public static function featured_projects( int $limit = 6, int $minimum = 0 ): array {
 		$featured = self::items(
 			'mk_project',
 			$limit,
@@ -75,7 +77,18 @@ final class Content {
 		// A brand-new site has nothing flagged featured yet — fall back to
 		// the most recent projects so the homepage is never empty.
 		if ( empty( $featured ) ) {
-			$featured = self::items( 'mk_project', $limit );
+			return self::items( 'mk_project', $limit > 0 ? $limit : max( $minimum, 6 ) );
+		}
+
+		if ( count( $featured ) < $minimum ) {
+			$featured = array_merge(
+				$featured,
+				self::items(
+					'mk_project',
+					$minimum - count( $featured ),
+					array( 'post__not_in' => wp_list_pluck( $featured, 'ID' ) )
+				)
+			);
 		}
 
 		return $featured;

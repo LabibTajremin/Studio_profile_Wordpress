@@ -192,6 +192,10 @@ final class Migrations {
 	 * section someone turned off there is turned off in the layout instead
 	 * (and the old keys removed), so nothing that was hidden reappears.
 	 *
+	 * Featured work set to the Gallery layout moves to Showcase, which is
+	 * now the scrolling rail of large photos (it can be switched back in
+	 * Settings, and only this one update does it).
+	 *
 	 * Also queues demo reels for a site with none, so the new Reels
 	 * section is visible straight away (see maybe_add_demo_reel()).
 	 */
@@ -217,6 +221,10 @@ final class Migrations {
 					}
 				}
 				update_option( SectionLayout::OPTION, $layout );
+			}
+
+			if ( 'gallery' === ( $settings['projects_layout'] ?? '' ) ) {
+				$settings['projects_layout'] = 'showcase';
 			}
 
 			update_option( 'mk_site_settings', $settings );
