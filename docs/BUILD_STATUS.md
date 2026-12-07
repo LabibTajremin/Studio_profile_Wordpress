@@ -728,3 +728,14 @@ Icons are picked from each page's label/address. Verified at 390px and
   `body.mk-menu-open` no longer sets `touch-action: none`.
 - Mobile audit (Playwright, 360/390px, 7 pages): no element wider than
   the screen, no horizontal scroll.
+
+### Classic edit screen for studio content; Featured star on Projects
+
+Admins could not find "Featured on homepage" (or a reel's Thumbnail): in
+the block editor every field box sits in a collapsed pane at the bottom
+of the screen. All Maapkathi post types now use the classic edit screen
+(`use_block_editor_for_post_type` → false; REST unchanged), so the
+"Maapkathi Fields" box is right under the text, open. The Projects list
+also has a "Featured on homepage" star column (`Admin\FeaturedColumn`):
+one click turns it on/off (nonce-checked `admin-post` action). Verified
+in Docker with Playwright.
