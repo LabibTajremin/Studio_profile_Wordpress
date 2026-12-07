@@ -66,15 +66,29 @@ final class Security {
 	}
 
 	/**
-	 * Strips the `?ver=` query arg from an enqueued asset URL.
+	 * Strips the `?ver=` query arg from an enqueued asset URL when it would
+	 * give away the WordPress version.
+	 *
+	 * Only that value is sensitive. Stripping every `ver` also removed the
+	 * cache-buster from this plugin's own admin assets, so an updated
+	 * admin stylesheet stayed hidden behind a cached copy.
 	 *
 	 * @param string $src Enqueued script/style source URL.
 	 * @return string
 	 */
 	public function strip_version_arg( string $src ): string {
-		if ( str_contains( $src, 'ver=' ) ) {
+		if ( ! str_contains( $src, 'ver=' ) ) {
+			return $src;
+		}
+
+		$query = (string) wp_parse_url( $src, PHP_URL_QUERY );
+		$args  = array();
+		parse_str( $query, $args );
+
+		if ( isset( $args['ver'] ) && (string) $args['ver'] === (string) get_bloginfo( 'version' ) ) {
 			$src = remove_query_arg( 'ver', $src );
 		}
+
 		return $src;
 	}
 

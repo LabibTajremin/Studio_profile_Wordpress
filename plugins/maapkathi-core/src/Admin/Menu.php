@@ -158,7 +158,11 @@ final class Menu {
 		// "Choose image" buttons are inert.
 		wp_enqueue_media();
 
-		wp_enqueue_style( 'maapkathi-admin', MK_PLUGIN_URL . 'assets/admin/admin.css', array(), MK_DB_VERSION );
+		// Versioned by the file's own timestamp rather than MK_DB_VERSION,
+		// which only moves with schema changes: a CSS-only fix would
+		// otherwise stay hidden behind a cached copy.
+		$admin_css_version = (string) ( filemtime( MK_PLUGIN_DIR . 'assets/admin/admin.css' ) ?: MK_DB_VERSION );
+		wp_enqueue_style( 'maapkathi-admin', MK_PLUGIN_URL . 'assets/admin/admin.css', array(), $admin_css_version );
 		wp_enqueue_script( 'maapkathi-admin', MK_PLUGIN_URL . 'assets/admin/admin.js', array( 'jquery' ), MK_DB_VERSION, true );
 		wp_localize_script(
 			'maapkathi-admin',
